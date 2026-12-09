@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0F766E</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Certification Hub for the Coordinator and Admins: requests, vouchers, certifications, employees.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>CertHub Console</label>
+    <navType>Standard</navType>
+    <tabs>CertHub_Home</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>Certification__c</tabs>
+    <tabs>Voucher_Request__c</tabs>
+    <tabs>Exam_Voucher__c</tabs>
+    <tabs>Employee_Certification__c</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <tabs>CertHub_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

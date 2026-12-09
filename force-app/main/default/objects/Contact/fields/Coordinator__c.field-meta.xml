@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Manager and approver for this employee (EMP-05).</description>
+    <fullName>Coordinator__c</fullName>
+    <label>Coordinator</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>CertHub Employees</relationshipLabel>
+    <relationshipName>CertHub_Employees</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

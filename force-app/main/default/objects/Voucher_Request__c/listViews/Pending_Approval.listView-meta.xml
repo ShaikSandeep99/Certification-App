@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>NAME</columns>
+    <columns>Employee__c</columns>
+    <columns>Certification__c</columns>
+    <columns>Request_Date__c</columns>
+    <columns>Preferred_Exam_Date__c</columns>
+    <columns>Voucher_Type__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Submitted</value>
+    </filters>
+    <fullName>Pending_Approval</fullName>
+    <label>Pending approval</label>
+</ListView>

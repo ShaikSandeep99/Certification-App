@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>ISCHANGED(Assigned_Employee__c) &amp;&amp; NOT(ISBLANK(PRIORVALUE(Assigned_Employee__c))) &amp;&amp; NOT(ISBLANK(Assigned_Employee__c))</errorConditionFormula>
+    <errorDisplayField>Assigned_Employee__c</errorDisplayField>
+    <errorMessage>This voucher is already assigned to another person.</errorMessage>
+    <fullName>CertHub_No_Reassign</fullName>
+</ValidationRule>

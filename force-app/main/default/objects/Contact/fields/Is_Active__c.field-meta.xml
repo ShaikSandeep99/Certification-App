@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <defaultValue>false</defaultValue>
+    <description>Unticked = cannot sign in to the site; open sessions are closed (EMP-04).</description>
+    <fullName>Is_Active__c</fullName>
+    <label>Portal Active</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

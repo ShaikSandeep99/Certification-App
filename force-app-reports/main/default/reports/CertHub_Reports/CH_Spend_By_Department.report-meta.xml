@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Voucher_Request__c$Name</field>
+    </columns>
+    <columns>
+        <field>Voucher_Request__c$Employee__c</field>
+    </columns>
+    <columns>
+        <field>Voucher_Request__c$Certification__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Voucher_Request__c$Estimated_Cost__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Voucher_Request__c$Company_Share__c</field>
+    </columns>
+    <description>RPT-01</description>
+    <filter>
+        <criteriaItems>
+            <column>Voucher_Request__c$Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Voucher Assigned,Exam Scheduled,Completed,Voucher Expired (Unused)</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Voucher_Request__c$Department__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Spend by department</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CH_Voucher_Requests__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Voucher_Request__c$CreatedDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

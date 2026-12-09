@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Approver: request waiting more than the reminder days (APR-03).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T9 Approval reminder</name>
+    <style>none</style>
+    <subject>Reminder: request {{RequestNumber}} is waiting for you</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

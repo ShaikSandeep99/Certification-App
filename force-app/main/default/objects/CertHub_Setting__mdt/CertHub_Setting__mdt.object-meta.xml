@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>All CertHub tunable values (one record: Default). Editable in production without deployment.</description>
+    <label>CertHub Setting</label>
+    <pluralLabel>CertHub Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

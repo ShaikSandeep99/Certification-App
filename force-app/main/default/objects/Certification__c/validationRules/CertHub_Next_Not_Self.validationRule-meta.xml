@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>NOT(ISBLANK(Next_Certification__c)) &amp;&amp; Next_Certification__c = Id</errorConditionFormula>
+    <errorDisplayField>Next_Certification__c</errorDisplayField>
+    <errorMessage>A certification cannot be its own next certification.</errorMessage>
+    <fullName>CertHub_Next_Not_Self</fullName>
+</ValidationRule>

@@ -1,0 +1,2 @@
+Employee__r.Employee_ID__c,Certification__r.Exam_Code__c,Status__c,Source__c,Details_Needed__c
+EMP-0001,SF-ASSOC,Passed,Migrated,true

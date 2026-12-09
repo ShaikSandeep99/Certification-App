@@ -1,0 +1,8 @@
+Exam_Code__c,Prerequisite__r.Exam_Code__c,Next_Certification__r.Exam_Code__c
+SF-ADMIN,,SF-PAB
+SF-PAB,,SF-PD1
+SF-PD1,,SF-PD2
+SF-PD2,SF-PD1,
+SF-SCC,SF-ADMIN,
+SF-DCC,SF-ADMIN,
+SF-AIA,,SF-AFS

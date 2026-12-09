@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deleteConstraint>SetNull</deleteConstraint>
+    <fullName>Prerequisite__c</fullName>
+    <label>Prerequisite</label>
+    <referenceTo>Certification__c</referenceTo>
+    <relationshipLabel>Dependent Certifications</relationshipLabel>
+    <relationshipName>Dependent_Certifications</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

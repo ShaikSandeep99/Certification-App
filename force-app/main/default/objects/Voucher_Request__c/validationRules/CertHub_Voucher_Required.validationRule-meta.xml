@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>(ISPICKVAL(Status__c, 'Voucher Assigned') || ISPICKVAL(Status__c, 'Exam Scheduled')) &amp;&amp; ISBLANK(Voucher__c)</errorConditionFormula>
+    <errorDisplayField>Voucher__c</errorDisplayField>
+    <errorMessage>A voucher must be assigned first.</errorMessage>
+    <fullName>CertHub_Voucher_Required</fullName>
+</ValidationRule>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>NOT(ISBLANK(Prerequisite__c)) &amp;&amp; Prerequisite__c = Id</errorConditionFormula>
+    <errorDisplayField>Prerequisite__c</errorDisplayField>
+    <errorMessage>A certification cannot be its own prerequisite.</errorMessage>
+    <fullName>CertHub_Prereq_Not_Self</fullName>
+</ValidationRule>

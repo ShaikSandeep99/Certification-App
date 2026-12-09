@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Only if the employee is also a licensed user. Used to stop self-approval.</description>
+    <fullName>Linked_User__c</fullName>
+    <label>Linked User</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>CertHub Linked Employees</relationshipLabel>
+    <relationshipName>CertHub_Linked_Employees</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

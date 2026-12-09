@@ -1,0 +1,2 @@
+Employee_ID__c,FirstName,LastName,Company_Email__c,Department__c,Employment_Type__c,Date_of_Joining__c,Is_Active__c,RecordTypeId
+EMP-0001,Asha,Kulkarni,asha.kulkarni@example.com,Salesforce,Full-time,2025-01-15,true,<Employee record type Id>

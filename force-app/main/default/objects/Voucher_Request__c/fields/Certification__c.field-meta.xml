@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deleteConstraint>Restrict</deleteConstraint>
+    <fullName>Certification__c</fullName>
+    <label>Certification</label>
+    <referenceTo>Certification__c</referenceTo>
+    <relationshipLabel>Voucher Requests</relationshipLabel>
+    <relationshipName>Voucher_Requests</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

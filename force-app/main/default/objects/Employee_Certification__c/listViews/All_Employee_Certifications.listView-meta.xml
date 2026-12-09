@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>NAME</columns>
+    <columns>Employee__c</columns>
+    <columns>Certification__c</columns>
+    <columns>Status__c</columns>
+    <columns>Expiry_Date__c</columns>
+    <columns>Verified__c</columns>
+    <filterScope>Everything</filterScope>
+    <fullName>All_Employee_Certifications</fullName>
+    <label>All employee certifications</label>
+</ListView>

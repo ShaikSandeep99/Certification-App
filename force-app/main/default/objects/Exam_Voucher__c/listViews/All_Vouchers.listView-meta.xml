@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>NAME</columns>
+    <columns>Certification__c</columns>
+    <columns>Voucher_Type__c</columns>
+    <columns>Cost__c</columns>
+    <columns>Purchase_Date__c</columns>
+    <columns>Expiry_Date__c</columns>
+    <columns>Days_To_Expiry__c</columns>
+    <columns>Status__c</columns>
+    <columns>Assigned_Employee__c</columns>
+    <columns>Code_Last4__c</columns>
+    <filterScope>Everything</filterScope>
+    <fullName>All_Vouchers</fullName>
+    <label>All vouchers</label>
+</ListView>

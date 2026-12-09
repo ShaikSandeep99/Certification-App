@@ -1,0 +1,86 @@
+<template>
+    <div class="slds-card slds-p-around_medium slds-m-bottom_small">
+        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-wrap">
+            <div>
+                <p class="slds-text-title">CertHub Home</p>
+                <h1 class="slds-text-heading_medium">{greeting}</h1>
+            </div>
+            <div class="slds-button-group">
+                <lightning-button label="Refresh" icon-name="utility:refresh" onclick={refresh}></lightning-button>
+                <lightning-button variant="brand" label="Register Employee" icon-name="utility:adduser"
+                    onclick={openRegister} class="slds-m-left_x-small"></lightning-button>
+            </div>
+        </div>
+    </div>
+
+    <template lwc:if={showRegister}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-label="Register Employee" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <div class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">Register Employee</h2>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-flow flow-api-name="CertHub_Register_Employee" onstatuschange={handleFlowStatus}></lightning-flow>
+                </div>
+                <div class="slds-modal__footer">
+                    <lightning-button label="Close" onclick={closeRegister}></lightning-button>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <template lwc:if={error}>
+        <div class="slds-box slds-theme_error slds-m-bottom_small">{error}</div>
+    </template>
+
+    <template lwc:if={loading}>
+        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+    </template>
+
+    <div class="slds-grid slds-wrap slds-gutters_small">
+        <template for:each={sections} for:item="section">
+            <div key={section.key} class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-bottom_small">
+                <article class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">{section.title} ({section.count})</h2>
+                            </div>
+                        </header>
+                        <div class="slds-no-flex">
+                            <a href={section.viewAll}>View all</a>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <template lwc:if={section.empty}>
+                            <p class="slds-text-color_weak">Nothing here.</p>
+                        </template>
+                        <template lwc:else>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col"><div class="slds-truncate">Record</div></th>
+                                        <th scope="col"><div class="slds-truncate">Employee</div></th>
+                                        <th scope="col"><div class="slds-truncate">Certification</div></th>
+                                        <th scope="col"><div class="slds-truncate">{section.infoLabel}</div></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={section.rows} for:item="row">
+                                        <tr key={row.id}>
+                                            <td><a href={row.url} title={row.name}>{row.name}</a></td>
+                                            <td><div class="slds-truncate" title={row.employee}>{row.employee}</div></td>
+                                            <td><div class="slds-truncate" title={row.certification}>{row.certification}</div></td>
+                                            <td><div class={row.infoClass} title={row.info}>{row.info}</div></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                    </div>
+                </article>
+            </div>
+        </template>
+    </div>
+</template>

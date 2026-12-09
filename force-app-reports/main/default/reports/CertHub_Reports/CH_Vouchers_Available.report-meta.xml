@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Exam_Voucher__c$Name</field>
+    </columns>
+    <columns>
+        <field>Exam_Voucher__c$Voucher_Type__c</field>
+    </columns>
+    <columns>
+        <field>Exam_Voucher__c$Expiry_Date__c</field>
+    </columns>
+    <columns>
+        <field>Exam_Voucher__c$Days_To_Expiry__c</field>
+    </columns>
+    <description>RPT-03</description>
+    <filter>
+        <criteriaItems>
+            <column>Exam_Voucher__c$Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Available</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Exam_Voucher__c$Certification__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Vouchers available</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CH_Exam_Vouchers__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Exam_Voucher__c$CreatedDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

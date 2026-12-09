@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>NAME</columns>
+    <columns>Vendor__c</columns>
+    <columns>Product_Family__c</columns>
+    <columns>Level__c</columns>
+    <columns>Cost__c</columns>
+    <columns>Validity_Months__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Is_Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <fullName>Active_Catalog</fullName>
+    <label>Active catalog</label>
+</ListView>

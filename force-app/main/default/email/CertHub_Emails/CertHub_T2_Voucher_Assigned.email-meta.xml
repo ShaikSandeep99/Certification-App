@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee: voucher assigned with the code. Sent by Apex only; the code is never stored (D-06).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T2 Voucher assigned</name>
+    <style>none</style>
+    <subject>Your exam voucher for {{Certification}}</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

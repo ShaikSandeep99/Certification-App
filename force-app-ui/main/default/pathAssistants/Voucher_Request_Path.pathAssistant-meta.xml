@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Voucher_Request__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>Voucher Request Path</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Coordinator reviews: use Review Request.&lt;/p&gt;</info>
+        <picklistValueName>Submitted</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Use Assign Voucher. If none is in stock, the flow creates a purchase task and emails the employee.&lt;/p&gt;</info>
+        <picklistValueName>Approved</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;The code was emailed to the employee. They schedule the exam on the site.&lt;/p&gt;</info>
+        <picklistValueName>Voucher Assigned</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Result reminders start 2 days after the exam; a follow-up task is created on day 7.&lt;/p&gt;</info>
+        <picklistValueName>Exam Scheduled</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Verify the certificate on the Employee Certification record.&lt;/p&gt;</info>
+        <picklistValueName>Completed</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee: voucher expiry reminder at 30 and 7 days when no exam is scheduled (VCH-07).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T7 Voucher expiry reminder</name>
+    <style>none</style>
+    <subject>Your voucher expires on {{VoucherExpiry}}</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

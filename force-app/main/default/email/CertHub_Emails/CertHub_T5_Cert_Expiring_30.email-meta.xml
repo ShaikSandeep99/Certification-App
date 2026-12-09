@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee (cc Coordinator): certification expiry alert at 30 days (ALR-01).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T5 Certification expiring (30 days)</name>
+    <style>none</style>
+    <subject>{{Certification}} expires in {{DaysLeft}} days</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

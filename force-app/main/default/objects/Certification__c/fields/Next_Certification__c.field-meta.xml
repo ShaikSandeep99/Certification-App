@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deleteConstraint>SetNull</deleteConstraint>
+    <fullName>Next_Certification__c</fullName>
+    <label>Next Certification</label>
+    <referenceTo>Certification__c</referenceTo>
+    <relationshipLabel>Previous Certifications</relationshipLabel>
+    <relationshipName>Previous_Certifications</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

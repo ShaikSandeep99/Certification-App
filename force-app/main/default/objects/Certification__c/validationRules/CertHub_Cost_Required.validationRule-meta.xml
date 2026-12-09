@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Cost__c) || Cost__c &lt; 0</errorConditionFormula>
+    <errorDisplayField>Cost__c</errorDisplayField>
+    <errorMessage>Enter a cost of 0 or more.</errorMessage>
+    <fullName>CertHub_Cost_Required</fullName>
+</ValidationRule>

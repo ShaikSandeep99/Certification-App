@@ -1,0 +1,22 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false"
+    docType="html-5.0" cache="false" title="Certification Hub">
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Certification Hub</title>
+    <link rel="stylesheet" href="{!URLFOR($Resource.certhub_css)}"/>
+</head>
+<body>
+    <div class="center">
+        <div class="brand"><div class="logo" aria-hidden="true">CH</div><span class="brand-name">Certification Hub</span></div>
+        <div class="card narrow">
+            <h1 class="h1" style="font-size:22px">Please sign in again</h1>
+            <div style="font-size:15px;line-height:1.6">For your security we sign you out after 30 minutes without activity, after 8 hours, or when you choose Sign out.</div>
+            <a class="btn btn-p btn-w" href="{!$Site.BaseUrl}/">Sign in again</a>
+        </div>
+        <div style="font-size:12px;color:#4B5563">Secure site &#183; HTTPS &#183; Need help? Contact your Coordinator.</div>
+    </div>
+</body>
+</html>
+</apex:page>

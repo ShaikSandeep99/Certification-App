@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>RecordType.DeveloperName = 'Employee' &amp;&amp; ISBLANK(Company_Email__c)</errorConditionFormula>
+    <errorDisplayField>Company_Email__c</errorDisplayField>
+    <errorMessage>Enter the company email.</errorMessage>
+    <fullName>CertHub_Email_Required</fullName>
+</ValidationRule>

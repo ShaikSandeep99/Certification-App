@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>FULL_NAME</columns>
+    <columns>Employee_ID__c</columns>
+    <columns>Company_Email__c</columns>
+    <columns>Department__c</columns>
+    <columns>Employment_Type__c</columns>
+    <columns>Is_Active__c</columns>
+    <columns>Last_Portal_Login__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>CONTACT.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Contact.Employee</value>
+    </filters>
+    <fullName>CertHub_Employees</fullName>
+    <label>CertHub Employees</label>
+</ListView>

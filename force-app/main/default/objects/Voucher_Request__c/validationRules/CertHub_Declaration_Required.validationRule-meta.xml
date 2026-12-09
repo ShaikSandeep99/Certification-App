@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>ISNEW() &amp;&amp; (Salary_Deduction_Applicable__c || ISPICKVAL(Voucher_Type__c, '50%')) &amp;&amp; ISBLANK(Declaration_Accepted_On__c)</errorConditionFormula>
+    <errorMessage>The declaration must be accepted.</errorMessage>
+    <fullName>CertHub_Declaration_Required</fullName>
+</ValidationRule>

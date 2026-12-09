@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>NOT(ISBLANK(Scheduled_Exam_Date__c)) &amp;&amp; ISCHANGED(Scheduled_Exam_Date__c) &amp;&amp; (Scheduled_Exam_Date__c &lt; TODAY() || Scheduled_Exam_Date__c &gt; Voucher__r.Expiry_Date__c)</errorConditionFormula>
+    <errorDisplayField>Scheduled_Exam_Date__c</errorDisplayField>
+    <errorMessage>Exam date must be between today and the voucher expiry date.</errorMessage>
+    <fullName>CertHub_Scheduled_Within_Voucher</fullName>
+</ValidationRule>

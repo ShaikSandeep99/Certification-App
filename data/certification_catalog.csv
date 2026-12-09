@@ -1,0 +1,12 @@
+Exam_Code__c,Name,Vendor__c,Product_Family__c,Level__c,Cost__c,Validity_Months__c,Maintenance_Required__c,Is_Active__c,Exam_Link__c,Description__c
+SF-ASSOC,Salesforce Associate,Salesforce,Admin,Associate,0,12,true,true,,Entry-level Salesforce certification.
+SF-AIA,AI Associate,Salesforce,Data and AI,Associate,0,12,true,true,,AI fundamentals on Salesforce.
+SF-ADMIN,Platform Administrator,Salesforce,Admin,Associate,0,12,true,true,,Core administration.
+SF-PAB,Platform App Builder,Salesforce,Developer,Professional,0,12,true,true,,Declarative app building.
+SF-PD1,Platform Developer I,Salesforce,Developer,Professional,0,12,true,true,,Apex and LWC fundamentals.
+SF-PD2,Platform Developer II,Salesforce,Developer,Advanced,0,12,true,true,,Advanced Apex and integration.
+SF-AFS,Agentforce Specialist,Salesforce,Data and AI,Specialist,0,12,true,true,,Agentforce configuration.
+SF-SCC,Sales Cloud Consultant,Salesforce,Consultant,Professional,0,12,true,true,,Sales Cloud implementation.
+SF-DCC,Data Cloud Consultant,Salesforce,Consultant,Professional,0,12,true,true,,Data Cloud implementation.
+SF-JSD1,JavaScript Developer I,Salesforce,Developer,Professional,0,12,true,true,,JavaScript for the platform.
+MS-DEV1,MuleSoft Developer I,MuleSoft,Developer,Professional,0,24,false,true,,Validity to confirm.

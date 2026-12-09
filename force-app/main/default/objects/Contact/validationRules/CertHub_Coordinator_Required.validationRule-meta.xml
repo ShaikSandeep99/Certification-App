@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>RecordType.DeveloperName = 'Employee' &amp;&amp; Is_Active__c &amp;&amp; ISBLANK(Coordinator__c)</errorConditionFormula>
+    <errorDisplayField>Coordinator__c</errorDisplayField>
+    <errorMessage>Your manager is not set. Please contact HR.</errorMessage>
+    <fullName>CertHub_Coordinator_Required</fullName>
+</ValidationRule>

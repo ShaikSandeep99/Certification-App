@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee: one-time sign-in code. Sent by Apex only; only the hash is stored.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T6 Sign-in code</name>
+    <style>none</style>
+    <subject>Your Certification Hub code</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

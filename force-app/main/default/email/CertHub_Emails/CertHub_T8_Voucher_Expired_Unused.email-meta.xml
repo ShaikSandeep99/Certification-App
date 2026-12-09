@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee (cc Coordinator): voucher expired without being used (VCH-08).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T8 Voucher expired unused</name>
+    <style>none</style>
+    <subject>Voucher expired unused ({{RequestNumber}})</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <defaultValue>false</defaultValue>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <fullName>Block_If_Result_Overdue__c</fullName>
+    <label>Block Request If Result Overdue</label>
+    <type>Checkbox</type>
+</CustomField>

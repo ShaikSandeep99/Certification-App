@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <description>Masked voucher code input for the CertHub Assign Voucher flow</description>
+    <isExposed>true</isExposed>
+    <masterLabel>CertHub Secure Input</masterLabel>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="label" type="String" label="Label" role="inputOnly"/>
+            <property name="confirmLabel" type="String" label="Confirm label" role="inputOnly"/>
+            <property name="value" type="String" label="Code" role="outputOnly"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

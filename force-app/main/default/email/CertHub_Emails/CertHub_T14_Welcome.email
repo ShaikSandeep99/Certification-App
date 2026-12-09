@@ -1,0 +1,11 @@
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden">
+<div style="background:#0F766E;padding:16px 24px;color:#FFFFFF;font-weight:bold;font-size:18px">Certification Hub</div>
+<div style="padding:24px;font-size:15px;line-height:1.6;color:#111827">
+<p>Hello {{FirstName}},</p>
+<p>{{CoordinatorName}} has registered you for Certification Hub, where you request exam vouchers and keep your certifications up to date.</p>
+<div style="border:1px solid #D1D5DB;border-radius:8px;padding:14px;background:#F9FAFB;margin:12px 0"><span style="font-size:12px;color:#4B5563">Sign-in email</span><br/>{{Email}}<br/><br/><span style="font-size:12px;color:#4B5563">How to sign in</span><br/>Open the site, enter your company email and we will email you a 6-digit code. No password needed.<br/><br/></div>
+<p><a href="{{SiteUrl}}" style="display:inline-block;background:#0F766E;color:#FFFFFF;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Sign in to Certification Hub</a></p>
+<p style="font-size:13px;color:#4B5563">Didn't expect this email? Contact HR.</p>
+</div>
+<div style="padding:16px 24px;border-top:1px solid #E5E7EB;font-size:12px;color:#4B5563">This is an automated message from Certification Hub. Site: {{SiteUrl}}. Do not reply to this email.</div>
+</div>

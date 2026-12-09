@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>RecordType.DeveloperName = 'Employee' &amp;&amp; ISBLANK(Date_of_Joining__c)</errorConditionFormula>
+    <errorDisplayField>Date_of_Joining__c</errorDisplayField>
+    <errorMessage>Enter the date of joining.</errorMessage>
+    <fullName>CertHub_Joining_Date_Required</fullName>
+</ValidationRule>

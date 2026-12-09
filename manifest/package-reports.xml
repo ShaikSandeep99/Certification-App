@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>CertHub_Dashboards/</members>
+        <members>CertHub_Dashboards/CertHub_Certification_Overview</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
+        <members>CertHub_Reports/</members>
+        <members>CertHub_Reports/CH_Certified_By_Certification</members>
+        <members>CertHub_Reports/CH_Employee_Shares</members>
+        <members>CertHub_Reports/CH_Employees_No_Coordinator</members>
+        <members>CertHub_Reports/CH_Expiring_90_Days</members>
+        <members>CertHub_Reports/CH_Intern_Salary_Deductions</members>
+        <members>CertHub_Reports/CH_Migrated_Needing_Details</members>
+        <members>CertHub_Reports/CH_Pass_Rate</members>
+        <members>CertHub_Reports/CH_Pending_Approvals</members>
+        <members>CertHub_Reports/CH_Registered_Never_Logged_In</members>
+        <members>CertHub_Reports/CH_Requests_By_Status</members>
+        <members>CertHub_Reports/CH_Spend_By_Department</members>
+        <members>CertHub_Reports/CH_Voucher_Inventory</members>
+        <members>CertHub_Reports/CH_Vouchers_Available</members>
+        <members>CertHub_Reports/CH_Vouchers_Expired_Unused</members>
+        <members>CertHub_Reports/CH_Vouchers_Per_Employee_FY</members>
+        <name>Report</name>
+    </types>
+    <types>
+        <members>CH_Employee_Certifications</members>
+        <members>CH_Employees</members>
+        <members>CH_Exam_Vouchers</members>
+        <members>CH_Voucher_Requests</members>
+        <name>ReportType</name>
+    </types>
+    <version>68.0</version>
+</Package>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Certification__c) || ISPICKVAL(Voucher_Type__c, '') || ISBLANK(Cost__c) || ISBLANK(Purchase_Date__c) || ISBLANK(Expiry_Date__c)</errorConditionFormula>
+    <errorMessage>Certification, voucher type, cost, purchase date and expiry date are required.</errorMessage>
+    <fullName>CertHub_Required_Fields</fullName>
+</ValidationRule>

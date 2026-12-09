@@ -1,0 +1,34 @@
+<apex:page controller="CertHubSiteController" showHeader="false" sidebar="false" standardStylesheets="false"
+    applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false" title="Certification Hub">
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex, nofollow"/>
+    <title>Certification Hub</title>
+    <link rel="stylesheet" href="{!URLFOR($Resource.certhub_css)}"/>
+</head>
+<body>
+    <!-- Remote action names are passed as data attributes so the page needs no inline script of its own. -->
+    <div id="ch-root"
+        data-action-request-code="{!$RemoteAction.CertHubSiteController.requestCode}"
+        data-action-verify-code="{!$RemoteAction.CertHubSiteController.verifyCode}"
+        data-action-logout="{!$RemoteAction.CertHubSiteController.logout}"
+        data-action-get-home="{!$RemoteAction.CertHubSiteController.getHome}"
+        data-action-get-catalog="{!$RemoteAction.CertHubSiteController.getCatalog}"
+        data-action-get-request-preview="{!$RemoteAction.CertHubSiteController.getRequestPreview}"
+        data-action-submit-request="{!$RemoteAction.CertHubSiteController.submitRequest}"
+        data-action-cancel-request="{!$RemoteAction.CertHubSiteController.cancelRequest}"
+        data-action-schedule-exam="{!$RemoteAction.CertHubSiteController.scheduleExam}"
+        data-action-get-my-certifications="{!$RemoteAction.CertHubSiteController.getMyCertifications}"
+        data-action-record-result="{!$RemoteAction.CertHubSiteController.recordResult}"
+        data-action-add-certification="{!$RemoteAction.CertHubSiteController.addCertification}"
+        data-action-record-maintenance="{!$RemoteAction.CertHubSiteController.recordMaintenance}"
+        data-action-upload-proof="{!$RemoteAction.CertHubSiteController.uploadProof}">
+        <div class="loading">Loading Certification Hub&#8230;</div>
+        <noscript><div class="note n-warn">Certification Hub needs JavaScript. Please enable it and reload the page.</div></noscript>
+    </div>
+    <script src="{!URLFOR($Resource.certhub_js)}"></script>
+</body>
+</html>
+</apex:page>

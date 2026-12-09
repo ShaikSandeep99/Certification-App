@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Latest of issue or maintenance date plus validity months. Blank if validity is 0.</description>
+    <fullName>Expiry_Date__c</fullName>
+    <label>Expiry Date</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

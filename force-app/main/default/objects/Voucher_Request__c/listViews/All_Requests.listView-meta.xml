@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>NAME</columns>
+    <columns>Employee__c</columns>
+    <columns>Certification__c</columns>
+    <columns>Status__c</columns>
+    <columns>Financial_Year__c</columns>
+    <columns>Request_Date__c</columns>
+    <filterScope>Everything</filterScope>
+    <fullName>All_Requests</fullName>
+    <label>All requests</label>
+</ListView>

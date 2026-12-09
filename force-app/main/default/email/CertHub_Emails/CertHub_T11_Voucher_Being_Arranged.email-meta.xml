@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Employee: no voucher in stock yet (VCH-04).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CertHub T11 Voucher being arranged</name>
+    <style>none</style>
+    <subject>Your voucher is being arranged ({{RequestNumber}})</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
