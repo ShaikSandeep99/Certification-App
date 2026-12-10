@@ -4,7 +4,8 @@ Salesforce build of the Certification Hub BRD / Solution Design Document v0.1 an
 (7 Dec 2026), adapted to the decisions confirmed on 9 Dec 2026 (see *Decisions applied*).
 
 - **Employees (no licence)** use a classic **Salesforce Site** (Visualforce + plain JavaScript) and sign in with
-  **company email + 6-digit one-time code**. There are no passwords.
+  **company email + password**. Registration emails a temporary password (T14, valid 72 hours); the employee sets
+  their own password at first sign-in. Forgot password uses a 6-digit reset code by email (T6).
 - **The Coordinator and Admins** (licensed) use the **CertHub Console** Lightning app, with screen flows for
   their actions.
 - Background automation is in **Apex**, with test classes. Coordinator actions are **screen flows** that call
@@ -43,7 +44,7 @@ data/                 certification_catalog.csv, certification_prerequisites.csv
 | Area | Components |
 |---|---|
 | Site facade (only class the guest user can call) | `CertHubSiteController` (Visualforce remote actions, JSON DTOs only) |
-| Sign-in | `CertHubAuthService` (OTP), `CertHubSessionUtil` (token hash, idle and absolute timeout), `CertHubCrypto` |
+| Sign-in | `CertHubAuthService` (password, reset code, temporary password; `Employee_Credential__c` holds only a salted hash), `CertHubSessionUtil` (token hash, idle and absolute timeout), `CertHubCrypto` |
 | Business rules | `CertHubEligibilityService` (ELG-01..04, REQ-03..05), `CertHubRequestService`, `CertHubCertificationService`, `CertHubFileService`, `CertHubVoucherService`, `CertHubRegistrationService` |
 | Coordinator flows | `CertHubFlowActions` (one invocable, action name per step) + 6 screen flows + quick actions |
 | Triggers | `VoucherRequestTrigger` (eligibility guard, status lifecycle, FY re-check on approval, T1/T3, Planned record), `EmployeeCertificationTrigger` (expiry, details, verify, completes request), `CertHubContactTrigger` (email, account, owner, close sessions) |
@@ -135,16 +136,18 @@ These cannot be deployed as source, or depend on your org. Do them in order.
 
 ### Developer Edition limits to know about
 
-- A Developer Edition org can send only a small number of emails per day to external addresses. Sign-in codes
-  are emails too, so test with a few employees and check Setup > Email Log Files if a code does not arrive.
+- A Developer Edition org can send only a small number of emails per day to external addresses. Temporary passwords
+  and reset codes are emails too, so test with a few employees and check Setup > Email Log Files if a code does not arrive.
 - Only 2 Salesforce licences. The tests do not create users, so they do not need spare licences.
 
 ---
 
 ## 5. How to test end to end
 
-1. On CertHub Home, click **Register Employee**. Use an email you can read. The employee gets T14.
-2. Open the site URL. Enter that email, receive the 6-digit code (T6) and sign in.
+1. On CertHub Home, click **Register Employee**. Use an email you can read. The employee gets T14 with a temporary password.
+2. Open the site URL. Sign in with that email and the temporary password, then set your own password (S03).
+   Employees loaded from CSV get their temporary password from `scripts/apex/issue-temp-passwords.apex`.
+   The Coordinator can resend one with **Resend Temporary Password** on the employee record.
 3. **Catalog** > Request voucher. The eligibility box shows every rule. Ineligible requests list all failed rules
    together (S08).
 4. Submit. The confirmation shows VR-xxxx; T1 goes to the employee and the Coordinator.
@@ -161,7 +164,7 @@ These cannot be deployed as source, or depend on your org. Do them in order.
 
 | # | Decision | How it is built |
 |---|---|---|
-| 1 | Email OTP sign-in as in the SDD, not passwords | `CertHubAuthService`. Screens S01-S03/S13, E01-E02 and `Employee_Credential__c` from the workbook are replaced by email > code > session. The welcome email T14 explains the code sign-in. |
+| 1 | Password sign-in (changed from the SDD's email OTP on request, Dec 2026) | `CertHubAuthService`, `Employee_Credential__c` (salted, iterated SHA-256; never the password). Rules: 10+ characters with a letter and a number; temporary password 72 h and must be changed; 5 wrong attempts lock for 15 min; Forgot password by 6-digit code. Settings in CertHub Setting. |
 | 2 | One Coordinator for all employees | `Coordinator Username` in settings is the default Coordinator. The model still supports more (Contact.Coordinator__c). |
 | 3 | Interns get a Full voucher; Full-time % to be confirmed | Settings `Intern Voucher Type` = Full, `Full-time Voucher Type` = **50%** (matches S06/C04/C05/E03). Change it in the settings record without a deployment. |
 | 4 | Intern salary deduction | `Salary_Deduction_Applicable__c`, `Deduction_Amount__c` (= full cost), `Declaration_Accepted_On__c` + version. The declaration is mandatory. |

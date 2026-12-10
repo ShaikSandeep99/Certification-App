@@ -16,20 +16,25 @@ private class CertHubSiteControllerTest {
     static void signInThroughTheFacade() {
         CertHubTestFactory.useSettings();
         Contact emp = CertHubTestFactory.employee('Asha', 'Full-time', Date.today().addYears(-2), null);
-        new CertHubSiteController();
+        CertHubAuthService.setPassword(emp.Id, 'Welcome2026x', false);
+        CertHubSiteController page = new CertHubSiteController();
+        Assert.areEqual(10, page.getPasswordMinLength());
         Test.startTest();
-        Assert.isTrue(isOk(CertHubSiteController.requestCode(emp.Company_Email__c)));
-        Employee_Login__c row = [SELECT Id FROM Employee_Login__c WHERE Contact__c = :emp.Id AND Status__c = 'OTP Sent'];
-        row.OTP_Hash__c = CertHubAuthService.otpHash(emp.Id, '654321');
-        update row;
-        String bad = CertHubSiteController.verifyCode(emp.Company_Email__c, '000000');
-        String good = CertHubSiteController.verifyCode(emp.Company_Email__c, '654321');
+        String bad = CertHubSiteController.signIn(emp.Company_Email__c, 'wrong-password1');
+        String good = CertHubSiteController.signIn(emp.Company_Email__c, 'Welcome2026x');
+        Assert.isTrue(isOk(CertHubSiteController.requestReset(emp.Company_Email__c)));
+        String badReset = CertHubSiteController.resetPassword(emp.Company_Email__c, '000000', 'Another2026x');
         Test.stopTest();
         Assert.isFalse(isOk(bad));
         Assert.areEqual('AUTH', parse(bad).get('code'));
+        Assert.isFalse(isOk(badReset));
         Assert.isTrue(isOk(good));
+        Assert.isFalse((Boolean) data(good).get('mustChangePassword'));
         String token = (String) data(good).get('token');
         Assert.areEqual(64, token.length());
+        String weak = CertHubSiteController.changePassword(token, 'Welcome2026x', 'short');
+        Assert.areEqual('VALIDATION', parse(weak).get('code'));
+        Assert.isTrue(isOk(CertHubSiteController.changePassword(token, 'Welcome2026x', 'Brandnew2026x')));
         Assert.isTrue(isOk(CertHubSiteController.logout(token)));
         Assert.areEqual('SESSION', parse(CertHubSiteController.getHome(token)).get('code'));
     }

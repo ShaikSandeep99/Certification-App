@@ -75,23 +75,17 @@ public without sharing class CertHubRegistrationService {
         c.Registered_On__c = Datetime.now();
         c.Deactivation_Reason__c = null;
         upsert c;
-        sendWelcome(c.Id);
+        CertHubAuthService.issueTemporaryPassword(c.Id);
         Output o = new Output();
         o.contactId = c.Id;
-        o.message = c.FirstName + ' ' + c.LastName + ' is registered. A welcome email with sign-in instructions was sent to ' + email + '.';
+        o.message = c.FirstName + ' ' + c.LastName + ' is registered. A temporary password was emailed to ' + email + '. It expires in ' +
+            CertHubSettings.tempPasswordValidityHours() + ' hours.';
         return o;
     }
 
+    /** Kept for callers of the earlier version: sends sign-in details with a new temporary password. */
     public static void sendWelcome(Id contactId) {
-        Contact c = [SELECT Id, FirstName, Company_Email__c, Coordinator__r.Name FROM Contact WHERE Id = :contactId];
-        CertHubEmailService.sendOne(
-            CertHubEmailService.build(CertHubEmailService.T14, c.Id, null, new Map<String, String>{
-                'FirstName' => c.FirstName,
-                'Email' => c.Company_Email__c,
-                'CoordinatorName' => c.Coordinator__r == null ? 'Your Coordinator' : c.Coordinator__r.Name
-            }),
-            'CertHubRegistrationService.sendWelcome'
-        );
+        CertHubAuthService.issueTemporaryPassword(contactId);
     }
 
     public static void deactivate(Id contactId, String reason) {

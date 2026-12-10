@@ -6,14 +6,20 @@ public without sharing class CertHubSessionUtil {
     public static final String ACTIVE = 'Active';
     public static final String CLOSED = 'Closed';
 
-    /** Validates the token and returns the employee's ContactId, or throws a SESSION exception. */
+    /** Validates the token and returns the employee's ContactId, or throws a SESSION exception.
+     *  While the employee still has a temporary password, only the password change is allowed (PASSWORD_CHANGE). */
     public static Id requireSession(String token) {
+        return requireSession(token, false);
+    }
+
+    public static Id requireSession(String token, Boolean allowPasswordChange) {
         if (String.isBlank(token) || token.length() != 64) {
             throw CertHubException.session();
         }
         String hash = CertHubCrypto.sha256Hex(token);
         List<Employee_Login__c> rows = [
-            SELECT Id, Contact__c, Status__c, Session_Expires_At__c, Last_Activity_At__c, Contact__r.Is_Active__c
+            SELECT Id, Contact__c, Status__c, Session_Expires_At__c, Last_Activity_At__c, Contact__r.Is_Active__c,
+                Contact__r.Must_Change_Password__c
             FROM Employee_Login__c
             WHERE Session_Token_Hash__c = :hash
             LIMIT 1
@@ -46,6 +52,9 @@ public without sharing class CertHubSessionUtil {
             row.Last_Activity_At__c = now;
             update row;
         }
+        if (allowPasswordChange != true && row.Contact__r.Must_Change_Password__c == true) {
+            throw CertHubException.of('PASSWORD_CHANGE', 'Set your own password to continue.');
+        }
         return row.Contact__c;
     }
 
@@ -71,6 +80,20 @@ public without sharing class CertHubSessionUtil {
         String hash = CertHubCrypto.sha256Hex(token);
         List<Employee_Login__c> rows = [
             SELECT Id FROM Employee_Login__c WHERE Session_Token_Hash__c = :hash AND Status__c = :ACTIVE
+        ];
+        for (Employee_Login__c r : rows) {
+            r.Status__c = CLOSED;
+            r.Closed_Reason__c = reason;
+        }
+        update rows;
+    }
+
+    /** Signs the employee out everywhere except the session that made the change (password change). */
+    public static void closeOtherSessions(Id contactId, String keepToken, String reason) {
+        String keepHash = String.isBlank(keepToken) ? '' : CertHubCrypto.sha256Hex(keepToken);
+        List<Employee_Login__c> rows = [
+            SELECT Id FROM Employee_Login__c
+            WHERE Contact__c = :contactId AND Status__c = :ACTIVE AND Session_Token_Hash__c != :keepHash
         ];
         for (Employee_Login__c r : rows) {
             r.Status__c = CLOSED;

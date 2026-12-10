@@ -4,7 +4,7 @@
  * values the next screen needs. Errors are returned as messages so the flow can show them on a screen.
  *
  * Actions: reviewPrepare, reviewDecide, assignPrepare, assignNoVoucher, assignVoucher, cancelPrepare,
- *          cancel, register, deactivate, verifyPrepare, verify
+ *          cancel, register, deactivate, resendTempPassword, verifyPrepare, verify
  */
 public without sharing class CertHubFlowActions {
     public class Request {
@@ -138,6 +138,12 @@ public without sharing class CertHubFlowActions {
                     CertHubRegistrationService.deactivate(req.recordId, req.comments);
                     res.ok = true;
                     res.message = 'The employee was deactivated. Open site sessions were closed.';
+                }
+                when 'resendTempPassword' {
+                    resendTemporaryPassword(req.recordId);
+                    res.ok = true;
+                    res.message = 'A new temporary password was emailed to the employee. It expires in ' +
+                        CertHubSettings.tempPasswordValidityHours() + ' hours. Any open site sessions were closed.';
                 }
                 when 'verifyPrepare' {
                     verifyPrepare(req.recordId, res);
@@ -282,5 +288,21 @@ public without sharing class CertHubFlowActions {
             throw CertHubException.of('NOT_ALLOWED', 'Only Passed certifications can be verified.');
         }
         update new Employee_Certification__c(Id = recordId, Verified__c = true);
+    }
+
+    /** Only while the employee has no password of their own; after that they use Forgot password on the site. */
+    private static void resendTemporaryPassword(Id contactId) {
+        List<Contact> cs = [SELECT Id, Is_Active__c, Must_Change_Password__c, RecordType.DeveloperName FROM Contact WHERE Id = :contactId LIMIT 1];
+        if (cs.isEmpty() || cs[0].RecordType.DeveloperName != 'Employee') {
+            throw CertHubException.notFound();
+        }
+        Contact c = cs[0];
+        if (c.Is_Active__c != true) {
+            throw CertHubException.of('VALIDATION', 'The employee is inactive. Reactivate them by registering them again.');
+        }
+        if (c.Must_Change_Password__c != true && CertHubAuthService.hasCredential(c.Id)) {
+            throw CertHubException.of('VALIDATION', 'This employee has already set their own password. They can use Forgot password on the sign-in page.');
+        }
+        CertHubAuthService.issueTemporaryPassword(c.Id);
     }
 }

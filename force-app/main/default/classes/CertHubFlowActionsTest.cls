@@ -80,6 +80,18 @@ private class CertHubFlowActionsTest {
         Assert.isNotNull(c.AccountId);
         // registering the same email again is refused
         Assert.isFalse(run(reg).ok);
+        // registration issues a temporary password that must be changed at first sign-in
+        Contact pw = [SELECT Must_Change_Password__c, Temp_Password_Expires_At__c FROM Contact WHERE Id = :c.Id];
+        Assert.isTrue(pw.Must_Change_Password__c);
+        Assert.isNotNull(pw.Temp_Password_Expires_At__c);
+        Assert.areEqual(1, [SELECT COUNT() FROM Employee_Credential__c WHERE Contact__c = :c.Id AND Is_Temporary__c = TRUE]);
+        String firstHash = [SELECT Password_Hash__c FROM Employee_Credential__c WHERE Contact__c = :c.Id].Password_Hash__c;
+        CertHubFlowActions.Result resend = run(req('resendTempPassword', c.Id));
+        Assert.isTrue(resend.ok, resend.message);
+        Assert.areNotEqual(firstHash, [SELECT Password_Hash__c FROM Employee_Credential__c WHERE Contact__c = :c.Id].Password_Hash__c);
+        // once the employee has their own password, resend is refused (they use Forgot password)
+        update new Contact(Id = c.Id, Must_Change_Password__c = false);
+        Assert.isFalse(run(req('resendTempPassword', c.Id)).ok);
 
         Employee_Certification__c ec = CertHubTestFactory.passed(c.Id, admin.Id, Date.today().addMonths(-1));
         CertHubFlowActions.Result vp = run(req('verifyPrepare', ec.Id));

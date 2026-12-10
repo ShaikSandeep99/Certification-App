@@ -55,6 +55,22 @@
         <value xsi:type="xsd:double">2</value>
     </values>
     <values>
+        <field>Temp_Password_Validity_Hours__c</field>
+        <value xsi:type="xsd:double">72</value>
+    </values>
+    <values>
+        <field>Password_Min_Length__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+    <values>
+        <field>Login_Max_Attempts__c</field>
+        <value xsi:type="xsd:double">5</value>
+    </values>
+    <values>
+        <field>Password_Hash_Iterations__c</field>
+        <value xsi:type="xsd:double">2000</value>
+    </values>
+    <values>
         <field>Approval_Reminder_Days__c</field>
         <value xsi:type="xsd:double">3</value>
     </values>

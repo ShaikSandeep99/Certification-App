@@ -57,6 +57,7 @@ public without sharing class CertHubSiteController {
     public class LoginDTO {
         public String token;
         public String firstName;
+        public Boolean mustChangePassword = false;
     }
 
     public class RequestDTO {
@@ -184,29 +185,60 @@ public without sharing class CertHubSiteController {
         public Decimal maxUploadMb;
     }
 
-    // ------------------------------------------------------------------ sign-in
+    // ------------------------------------------------------------------ sign-in (password)
+    /** Shown on the page so the browser can check the password rules as the employee types. */
+    public Integer getPasswordMinLength() {
+        return CertHubSettings.passwordMinLength();
+    }
+
+    private static String loginResponse(CertHubAuthService.LoginResult r) {
+        if (!r.ok) {
+            return fail('AUTH', r.message, null);
+        }
+        LoginDTO d = new LoginDTO();
+        d.token = r.token;
+        d.firstName = r.firstName;
+        d.mustChangePassword = r.mustChangePassword == true;
+        return ok(d);
+    }
+
     @RemoteAction
-    public static String requestCode(String email) {
+    public static String signIn(String email, String password) {
         try {
-            return ok(new Map<String, String>{ 'message' => CertHubAuthService.requestCode(email) });
+            return loginResponse(CertHubAuthService.signIn(email, password));
         } catch (Exception e) {
-            return handle(e, 'requestCode');
+            return handle(e, 'signIn');
         }
     }
 
     @RemoteAction
-    public static String verifyCode(String email, String code) {
+    public static String requestReset(String email) {
         try {
-            CertHubAuthService.LoginResult r = CertHubAuthService.verifyCode(email, code);
-            if (!r.ok) {
-                return fail('AUTH', r.message, null);
-            }
-            LoginDTO d = new LoginDTO();
-            d.token = r.token;
-            d.firstName = r.firstName;
-            return ok(d);
+            return ok(new Map<String, String>{ 'message' => CertHubAuthService.requestReset(email) });
         } catch (Exception e) {
-            return handle(e, 'verifyCode');
+            return handle(e, 'requestReset');
+        }
+    }
+
+    @RemoteAction
+    public static String resetPassword(String email, String code, String newPassword) {
+        try {
+            return loginResponse(CertHubAuthService.resetPassword(email, code, newPassword));
+        } catch (Exception e) {
+            return handle(e, 'resetPassword');
+        }
+    }
+
+    @RemoteAction
+    public static String changePassword(String token, String currentPassword, String newPassword) {
+        try {
+            CertHubAuthService.LoginResult r = CertHubAuthService.changePassword(token, currentPassword, newPassword);
+            if (!r.ok) {
+                return fail('VALIDATION', r.message, null);
+            }
+            return ok(new Map<String, String>{ 'message' => 'Your password was changed.' });
+        } catch (Exception e) {
+            return handle(e, 'changePassword');
         }
     }
 

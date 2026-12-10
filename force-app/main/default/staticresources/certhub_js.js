@@ -2,6 +2,7 @@
  * Certification Hub - employee site (Salesforce Site, Visualforce, guest access).
  * Plain JavaScript. Talks to Salesforce only through CertHubSiteController remote actions.
  * Security rules (SDD 7.2):
+ *  - sign-in is email + password; passwords are sent only to the server and never stored in the browser
  *  - the session token lives in sessionStorage only (cleared when the tab closes) and is sent with every call
  *  - all dynamic text is written with textContent (never innerHTML)
  *  - voucher codes are never requested or shown here
@@ -13,7 +14,7 @@
     if (!root) { return; }
 
     var ACTIONS = {};
-    ['requestCode', 'verifyCode', 'logout', 'getHome', 'getCatalog', 'getRequestPreview', 'submitRequest',
+    ['signIn', 'requestReset', 'resetPassword', 'changePassword', 'logout', 'getHome', 'getCatalog', 'getRequestPreview', 'submitRequest',
         'cancelRequest', 'scheduleExam', 'getMyCertifications', 'recordResult', 'addCertification',
         'recordMaintenance', 'uploadProof'].forEach(function (name) {
         var attr = 'data-action-' + name.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); });
@@ -22,6 +23,8 @@
 
     var TOKEN_KEY = 'certhub.token';
     var NAME_KEY = 'certhub.firstName';
+    var MUST_KEY = 'certhub.mustChange';
+    var MIN_LEN = parseInt(root.getAttribute('data-password-min-length'), 10) || 10;
     var state = { home: null, catalog: null, certs: null, flash: null };
 
     // ---------------------------------------------------------------- DOM helpers (textContent only)
@@ -84,14 +87,26 @@
     };
 
     // ---------------------------------------------------------------- remoting
-    function token() { try { return window.sessionStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
+    function token() { return read(TOKEN_KEY); }
 
-    function setSession(t, firstName) {
+    var memory = {};
+    function store(key, value) {
         try {
-            if (t) { window.sessionStorage.setItem(TOKEN_KEY, t); window.sessionStorage.setItem(NAME_KEY, firstName || ''); }
-            else { window.sessionStorage.removeItem(TOKEN_KEY); window.sessionStorage.removeItem(NAME_KEY); }
-        } catch (e) { /* storage unavailable: session lasts for this page only */ }
+            if (value === null || value === undefined) { window.sessionStorage.removeItem(key); } else { window.sessionStorage.setItem(key, value); }
+        } catch (e) { /* storage unavailable: keep it for this page only */ }
+        if (value === null || value === undefined) { delete memory[key]; } else { memory[key] = value; }
     }
+    function read(key) {
+        try { var v = window.sessionStorage.getItem(key); if (v !== null) { return v; } } catch (e) { /* ignore */ }
+        return memory.hasOwnProperty(key) ? memory[key] : null;
+    }
+
+    function setSession(t, firstName, mustChange) {
+        store(TOKEN_KEY, t || null);
+        store(NAME_KEY, t ? (firstName || '') : null);
+        store(MUST_KEY, t && mustChange ? '1' : null);
+    }
+    function mustChange() { return read(MUST_KEY) === '1'; }
 
     function call(action) {
         var args = Array.prototype.slice.call(arguments, 1);
@@ -107,6 +122,7 @@
                 if (!res) { reject({ code: 'ERROR', message: 'Unexpected response. Please try again.' }); return; }
                 if (!res.ok) {
                     if (res.code === 'SESSION') { setSession(null); showSignedOut(res.message); }
+                    else if (res.code === 'PASSWORD_CHANGE') { store(MUST_KEY, '1'); showChangePassword(true); }
                     reject(res);
                     return;
                 }
@@ -138,7 +154,7 @@
 
     function errorBox(container, err) {
         clear(container);
-        if (!err || err.code === 'SESSION') { return; }
+        if (!err || err.code === 'SESSION' || err.code === 'PASSWORD_CHANGE') { return; }
         var failed = err.data && err.data.failedRules;
         if (failed && failed.length) {
             append(container, note('err', err.message || 'We can\'t submit this request.', '', failed.map(function (r) { return r.message; })));
@@ -165,6 +181,7 @@
             el('nav', { cls: 'nav', 'aria-label': 'Main' },
                 link('home', 'My Requests', '#home'), link('catalog', 'Catalog', '#catalog'), link('certs', 'My Certifications', '#certs')),
             el('div', { cls: 'user' },
+                el('a', { href: '#password', cls: active === 'password' ? 'on' : null, text: 'Change password' }),
                 el('a', { href: '#', onclick: function (e) { e.preventDefault(); signOut(); }, text: 'Sign out' }),
                 el('div', { cls: 'avatar', 'aria-label': home ? home.fullName : '', text: initials }))));
         var main = el('main', { cls: 'main', id: 'main' }, content);
@@ -181,59 +198,176 @@
             el('div', null, el('a', { href: '#home', cls: 'btn btn-s', text: 'Back to My Requests' }))]));
     }
 
-    // ---------------------------------------------------------------- sign in (email + one-time code)
-    function showLogin(message) {
+    // ---------------------------------------------------------------- sign in (email + password)
+    var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+    function passwordInput(id, autocomplete) {
+        var input = el('input', { id: id, cls: 'inp', type: 'password', autocomplete: autocomplete, maxlength: '128', spellcheck: 'false' });
+        var toggle = el('button', { type: 'button', cls: 'btn btn-s', 'aria-controls': id, 'aria-pressed': 'false', text: 'Show',
+            style: 'flex:0 0 auto', onclick: function () {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                toggle.textContent = show ? 'Hide' : 'Show';
+                toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+            } });
+        return { input: input, node: el('div', { style: 'display:flex;gap:8px;align-items:stretch' }, input, toggle) };
+    }
+
+    /** Live password rules (same rules as the server). current may be null. */
+    function passwordRules(pw, confirm, current) {
+        var box = el('div', { 'aria-live': 'polite' });
+        function problems() {
+            var v = pw.value || '';
+            return [
+                { ok: v.length >= MIN_LEN, text: 'At least ' + MIN_LEN + ' characters' },
+                { ok: /[A-Za-z]/.test(v) && /[0-9]/.test(v), text: 'At least one letter and one number' },
+                { ok: !current || !v || v !== current.value, text: 'Different from your current password' },
+                { ok: !!v && v === confirm.value, text: 'Both new passwords match' }
+            ];
+        }
+        function draw() { clear(box); problems().forEach(function (p) { append(box, checkLine(p.ok, p.text)); }); }
+        [pw, confirm].concat(current ? [current] : []).forEach(function (i) { i.addEventListener('input', draw); });
+        draw();
+        return {
+            node: box,
+            failed: function () { return problems().filter(function (p) { return !p.ok; }).map(function (p) { return p.text; }); }
+        };
+    }
+
+    function centered(card) { return el('div', { cls: 'center' }, brand(), card, footerNote()); }
+
+    function afterSignIn(d) {
+        setSession(d.token, d.firstName, d.mustChangePassword);
+        state = { home: null, catalog: null, certs: null, flash: state.flash || null };
+        if (d.mustChangePassword) { showChangePassword(true); return; }
+        if (!location.hash || location.hash === '#password') { location.hash = '#home'; }
+        route();
+    }
+
+    function showLogin(message, emailValue) {
         var errBox = el('div');
-        var email = el('input', { id: 'ch-email', cls: 'inp', type: 'email', autocomplete: 'email', required: true });
-        var sendBtn = el('button', { type: 'submit', cls: 'btn btn-p btn-w', text: 'Send code' });
+        var email = el('input', { id: 'ch-email', cls: 'inp', type: 'email', autocomplete: 'username', required: true, value: emailValue || '' });
+        var pw = passwordInput('ch-password', 'current-password');
+        var signBtn = el('button', { type: 'submit', cls: 'btn btn-p btn-w', text: 'Sign in' });
         var form = el('form', { novalidate: true, onsubmit: function (e) {
             e.preventDefault();
             var value = (email.value || '').trim();
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) { errorBox(errBox, { message: 'Enter your company email address.' }); return; }
-            var done = busy(sendBtn, 'Sending…');
-            call('requestCode', value).then(function (d) { showCode(value, d.message); }, function (err) { done(); errorBox(errBox, err); });
+            if (!EMAIL_RE.test(value)) { errorBox(errBox, { message: 'Enter your company email address.' }); return; }
+            if (!pw.input.value) { errorBox(errBox, { message: 'Enter your password.' }); return; }
+            var done = busy(signBtn, 'Signing in…');
+            call('signIn', value, pw.input.value).then(afterSignIn, function (err) { done(); pw.input.value = ''; errorBox(errBox, err); pw.input.focus(); });
         } },
             el('div', { cls: 'card narrow' },
                 el('h1', { cls: 'h1', style: 'font-size:24px', text: 'Sign in' }),
-                el('div', { cls: 'muted', text: 'Enter your company email. We will email you a 6-digit code to sign in. No password needed.' }),
+                el('div', { cls: 'muted', text: 'Use your company email and your Certification Hub password. New here? Use the temporary password from your welcome email.' }),
                 message ? note('info', null, message) : null,
                 errBox,
                 field('ch-email', 'Company email', email),
-                sendBtn));
-        render(el('div', { cls: 'center' }, brand(), form, footerNote()));
+                field('ch-password', 'Password', pw.node),
+                signBtn,
+                el('a', { href: '#', onclick: function (e) { e.preventDefault(); showForgot((email.value || '').trim()); }, text: 'Forgot password?' })));
+        render(centered(form));
+        (emailValue ? pw.input : email).focus();
+    }
+
+    /** Forgot password, step 1 of 2: ask for a reset code. */
+    function showForgot(emailValue) {
+        var errBox = el('div');
+        var email = el('input', { id: 'ch-email', cls: 'inp', type: 'email', autocomplete: 'username', value: emailValue || '' });
+        var sendBtn = el('button', { type: 'submit', cls: 'btn btn-p btn-w', text: 'Send reset code' });
+        var form = el('form', { novalidate: true, onsubmit: function (e) {
+            e.preventDefault();
+            var value = (email.value || '').trim();
+            if (!EMAIL_RE.test(value)) { errorBox(errBox, { message: 'Enter your company email address.' }); return; }
+            var done = busy(sendBtn, 'Sending…');
+            call('requestReset', value).then(function (d) { showReset(value, d.message); }, function (err) { done(); errorBox(errBox, err); });
+        } },
+            el('div', { cls: 'card narrow' },
+                el('div', { cls: 'lbl', text: 'Reset password · Step 1 of 2' }),
+                el('h1', { cls: 'h1', style: 'font-size:22px', text: 'Forgot your password?' }),
+                el('div', { cls: 'muted', text: 'Enter your company email. We will email you a 6-digit code to set a new password.' }),
+                errBox,
+                field('ch-email', 'Company email', email),
+                sendBtn,
+                el('a', { href: '#', onclick: function (e) { e.preventDefault(); showLogin(null, (email.value || '').trim()); }, text: 'Back to sign in' })));
+        render(centered(form));
         email.focus();
     }
 
-    function showCode(emailValue, message) {
+    /** Forgot password, step 2 of 2: code plus new password. */
+    function showReset(emailValue, message) {
         var errBox = el('div');
         var code = el('input', { id: 'ch-code', cls: 'inp code-inp', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '7' });
-        var signBtn = el('button', { type: 'submit', cls: 'btn btn-p btn-w', text: 'Sign in' });
+        var pw = passwordInput('ch-new', 'new-password');
+        var confirm = passwordInput('ch-confirm', 'new-password');
+        var rules = passwordRules(pw.input, confirm.input, null);
+        var saveBtn = el('button', { type: 'submit', cls: 'btn btn-p btn-w', text: 'Set new password and sign in' });
         var resend = el('button', { type: 'button', cls: 'btn btn-s btn-w', text: 'Send a new code', onclick: function () {
             var done = busy(resend, 'Sending…');
-            call('requestCode', emailValue).then(function (d) { done(); clear(errBox); append(errBox, note('info', null, d.message)); }, function (err) { done(); errorBox(errBox, err); });
+            call('requestReset', emailValue).then(function (d) { done(); clear(errBox); append(errBox, note('info', null, d.message)); }, function (err) { done(); errorBox(errBox, err); });
         } });
         var form = el('form', { novalidate: true, onsubmit: function (e) {
             e.preventDefault();
             var v = (code.value || '').replace(/\D/g, '');
             if (v.length !== 6) { errorBox(errBox, { message: 'Enter the 6-digit code from the email.' }); return; }
-            var done = busy(signBtn, 'Signing in…');
-            call('verifyCode', emailValue, v).then(function (d) {
-                setSession(d.token, d.firstName);
-                state = { home: null, catalog: null, certs: null };
-                route();
-            }, function (err) { done(); code.value = ''; errorBox(errBox, err); });
+            var failed = rules.failed();
+            if (failed.length) { errorBox(errBox, { message: 'Your new password does not meet these rules: ' + failed.join('; ') + '.' }); return; }
+            var done = busy(saveBtn, 'Saving…');
+            call('resetPassword', emailValue, v, pw.input.value).then(function (d) {
+                state.flash = 'Your password was changed.';
+                afterSignIn(d);
+            }, function (err) { done(); errorBox(errBox, err); });
         } },
             el('div', { cls: 'card narrow' },
-                el('div', { cls: 'lbl', text: 'Step 2 of 2' }),
-                el('h1', { cls: 'h1', style: 'font-size:22px', text: 'Enter your code' }),
+                el('div', { cls: 'lbl', text: 'Reset password · Step 2 of 2' }),
+                el('h1', { cls: 'h1', style: 'font-size:22px', text: 'Set a new password' }),
                 note('info', null, message || 'If this email is registered, a code has been sent.'),
-                el('div', { cls: 'muted', text: 'Sent to ' + emailValue + '. The code is valid for 3 minutes and can be used once. 5 wrong attempts lock sign-in for 15 minutes.' }),
+                el('div', { cls: 'muted', text: 'Sent to ' + emailValue + '. The code is valid for 3 minutes and can be used once.' }),
                 errBox,
                 field('ch-code', '6-digit code', code),
-                signBtn, resend,
-                el('a', { href: '#', onclick: function (e) { e.preventDefault(); showLogin(); }, text: 'Use a different email' })));
-        render(el('div', { cls: 'center' }, brand(), form, footerNote()));
+                field('ch-new', 'New password', pw.node),
+                field('ch-confirm', 'Confirm new password', confirm.node),
+                rules.node,
+                saveBtn, resend,
+                el('a', { href: '#', onclick: function (e) { e.preventDefault(); showLogin(null, emailValue); }, text: 'Back to sign in' })));
+        render(centered(form));
         code.focus();
+    }
+
+    /** firstLogin: the temporary password was just used, so only the new password is asked for (S03). */
+    function showChangePassword(firstLogin) {
+        var errBox = el('div');
+        var current = firstLogin ? null : passwordInput('ch-current', 'current-password');
+        var pw = passwordInput('ch-new', 'new-password');
+        var confirm = passwordInput('ch-confirm', 'new-password');
+        var rules = passwordRules(pw.input, confirm.input, current ? current.input : null);
+        var saveBtn = el('button', { type: 'submit', cls: 'btn btn-p' + (firstLogin ? ' btn-w' : ''), text: firstLogin ? 'Save password and continue' : 'Change password' });
+        var form = el('form', { novalidate: true, onsubmit: function (e) {
+            e.preventDefault();
+            if (current && !current.input.value) { errorBox(errBox, { message: 'Enter your current password.' }); return; }
+            var failed = rules.failed();
+            if (failed.length) { errorBox(errBox, { message: 'Your new password does not meet these rules: ' + failed.join('; ') + '.' }); return; }
+            var done = busy(saveBtn, 'Saving…');
+            call('changePassword', token(), current ? current.input.value : '', pw.input.value).then(function () {
+                store(MUST_KEY, null);
+                navigate('#home', 'Your password was changed.');
+            }, function (err) { done(); if (err.code !== 'PASSWORD_CHANGE') { errorBox(errBox, err); } });
+        } },
+            el('div', { cls: 'card narrow' },
+                el('div', { cls: 'lbl', text: firstLogin ? 'First sign-in' : 'Your account' }),
+                el('h1', { cls: 'h1', style: 'font-size:22px', text: firstLogin ? 'Set your own password' : 'Change password' }),
+                el('div', { cls: 'muted', text: firstLogin
+                    ? 'You signed in with a temporary password. Choose your own password to continue.'
+                    : 'After the change you stay signed in here and are signed out everywhere else.' }),
+                errBox,
+                current ? field('ch-current', 'Current password', current.node) : null,
+                field('ch-new', 'New password', pw.node),
+                field('ch-confirm', 'Confirm new password', confirm.node),
+                rules.node,
+                saveBtn,
+                firstLogin ? el('a', { href: '#', onclick: function (e) { e.preventDefault(); signOut(); }, text: 'Sign out' }) : null));
+        if (firstLogin) { render(centered(form)); } else { render(shell('password', form)); }
+        (current ? current.input : pw.input).focus();
     }
 
     function footerNote() { return el('div', { style: 'font-size:12px;color:#4B5563', text: 'Secure site · HTTPS · Need help? Contact your Coordinator.' }); }
@@ -250,7 +384,7 @@
     function signOut() {
         var t = token();
         setSession(null);
-        state = { home: null, catalog: null, certs: null };
+        state = { home: null, catalog: null, certs: null, flash: null };
         if (t) { call('logout', t).then(function () {}, function () {}); }
         try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* ignore */ }
         showSignedOut('You have signed out.');
@@ -749,6 +883,7 @@
     // ---------------------------------------------------------------- router
     function route() {
         if (!token()) { showLogin(); return; }
+        if (mustChange()) { showChangePassword(true); return; }
         var h = (location.hash || '#home').substring(1);
         var parts = h.split('/');
         switch (parts[0]) {
@@ -760,6 +895,7 @@
             case 'details': showResult(parts[1], 'details'); break;
             case 'maintenance': showMaintenance(parts[1]); break;
             case 'add': showAdd(); break;
+            case 'password': showChangePassword(false); break;
             default: showHome();
         }
     }

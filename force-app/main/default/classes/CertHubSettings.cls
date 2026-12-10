@@ -36,6 +36,10 @@ public without sharing class CertHubSettings {
             Session_Idle_Minutes__c = 30,
             Session_Max_Hours__c = 8,
             Max_Upload_MB__c = 2,
+            Temp_Password_Validity_Hours__c = 72,
+            Password_Min_Length__c = 10,
+            Login_Max_Attempts__c = 5,
+            Password_Hash_Iterations__c = 2000,
             Approval_Reminder_Days__c = 3,
             Result_Reminder_Max__c = 4,
             Block_If_Result_Overdue__c = false,
@@ -68,6 +72,16 @@ public without sharing class CertHubSettings {
     public static Decimal maxUploadMb() {
         Decimal d = get().Max_Upload_MB__c;
         return d == null ? 2 : d;
+    }
+    public static Integer tempPasswordValidityHours() { return intOr(get().Temp_Password_Validity_Hours__c, 72); }
+    public static Integer passwordMinLength() {
+        Integer n = intOr(get().Password_Min_Length__c, 10);
+        return n < 8 ? 8 : n;
+    }
+    public static Integer loginMaxAttempts() { return intOr(get().Login_Max_Attempts__c, 5); }
+    public static Integer passwordHashIterations() {
+        Integer n = intOr(get().Password_Hash_Iterations__c, 2000);
+        return n < 500 ? 500 : (n > 20000 ? 20000 : n);
     }
     public static Integer approvalReminderDays() { return intOr(get().Approval_Reminder_Days__c, 3); }
     public static Integer resultReminderMax() { return intOr(get().Result_Reminder_Max__c, 4); }
@@ -105,13 +119,30 @@ public without sharing class CertHubSettings {
         return userIdsByUsername.get(key);
     }
 
+    /**
+     * Org-wide address to send from: the configured address (case-insensitive). If it does not match any
+     * org-wide address, the first one that all profiles (including the site guest) may use, plus a warning log.
+     */
     public static Id orgWideEmailId() {
         if (!orgWideLoaded) {
             orgWideLoaded = true;
-            String addr = get().Org_Wide_Email_Address__c;
-            if (String.isNotBlank(addr)) {
-                List<OrgWideEmailAddress> rows = [SELECT Id FROM OrgWideEmailAddress WHERE Address = :addr.trim() LIMIT 1];
-                orgWideId = rows.isEmpty() ? null : rows[0].Id;
+            String addr = get().Org_Wide_Email_Address__c == null ? '' : get().Org_Wide_Email_Address__c.trim().toLowerCase();
+            Id fallback = null;
+            for (OrgWideEmailAddress o : [SELECT Id, Address, IsAllowAllProfiles FROM OrgWideEmailAddress ORDER BY CreatedDate]) {
+                if (String.isNotBlank(addr) && o.Address != null && o.Address.toLowerCase() == addr) {
+                    orgWideId = o.Id;
+                }
+                if (fallback == null && o.IsAllowAllProfiles) {
+                    fallback = o.Id;
+                }
+            }
+            // Blank setting = no org-wide address on purpose. A configured address that matches nothing (typo, not
+            // created) falls back to an address all profiles may use, so site emails still go out from a verified sender.
+            if (orgWideId == null && fallback != null && String.isNotBlank(addr)) {
+                orgWideId = fallback;
+                CertHubLogger.log('CertHubSettings.orgWideEmailId',
+                    'Org-Wide Email Address in CertHub Setting does not match any org-wide address; using another address that all profiles may use.',
+                    'Warning', null);
             }
         }
         return orgWideId;

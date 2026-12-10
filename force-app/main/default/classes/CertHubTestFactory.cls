@@ -11,6 +11,7 @@ public class CertHubTestFactory {
         s.Allowed_Email_Domain__c = null;
         s.Org_Wide_Email_Address__c = null;
         s.Site_URL__c = 'https://certhub.example.com';
+        s.Password_Hash_Iterations__c = 500; // lowest allowed value keeps tests fast
         CertHubSettings.cached = s;
         return s;
     }

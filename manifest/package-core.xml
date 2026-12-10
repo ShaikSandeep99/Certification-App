@@ -76,16 +76,20 @@
         <members>CertHub_Setting__mdt.Intern_Voucher_Type__c</members>
         <members>CertHub_Setting__mdt.Lockout_Minutes__c</members>
         <members>CertHub_Setting__mdt.Log_Retention_Days__c</members>
+        <members>CertHub_Setting__mdt.Login_Max_Attempts__c</members>
         <members>CertHub_Setting__mdt.Login_Row_Retention_Days__c</members>
         <members>CertHub_Setting__mdt.Max_Upload_MB__c</members>
         <members>CertHub_Setting__mdt.OTP_Max_Attempts__c</members>
         <members>CertHub_Setting__mdt.OTP_Requests_Per_Hour__c</members>
         <members>CertHub_Setting__mdt.OTP_Validity_Minutes__c</members>
         <members>CertHub_Setting__mdt.Org_Wide_Email_Address__c</members>
+        <members>CertHub_Setting__mdt.Password_Hash_Iterations__c</members>
+        <members>CertHub_Setting__mdt.Password_Min_Length__c</members>
         <members>CertHub_Setting__mdt.Result_Reminder_Max__c</members>
         <members>CertHub_Setting__mdt.Session_Idle_Minutes__c</members>
         <members>CertHub_Setting__mdt.Session_Max_Hours__c</members>
         <members>CertHub_Setting__mdt.Site_URL__c</members>
+        <members>CertHub_Setting__mdt.Temp_Password_Validity_Hours__c</members>
         <members>CertHub_Setting__mdt.Tenure_Months__c</members>
         <members>CertHub_Setting__mdt.Vouchers_Per_FY__c</members>
         <members>Certification__c.Cost__c</members>
@@ -112,8 +116,11 @@
         <members>Contact.Last_Portal_Login__c</members>
         <members>Contact.Linked_User__c</members>
         <members>Contact.Login_Locked_Until__c</members>
+        <members>Contact.Must_Change_Password__c</members>
+        <members>Contact.Password_Changed_On__c</members>
         <members>Contact.Registered_By__c</members>
         <members>Contact.Registered_On__c</members>
+        <members>Contact.Temp_Password_Expires_At__c</members>
         <members>Employee_Certification__c.Alert_30_Sent_On__c</members>
         <members>Employee_Certification__c.Alert_60_Sent_On__c</members>
         <members>Employee_Certification__c.Alert_90_Sent_On__c</members>
@@ -136,6 +143,12 @@
         <members>Employee_Certification__c.Verified_On__c</members>
         <members>Employee_Certification__c.Verified__c</members>
         <members>Employee_Certification__c.Voucher_Request__c</members>
+        <members>Employee_Credential__c.Contact_Key__c</members>
+        <members>Employee_Credential__c.Contact__c</members>
+        <members>Employee_Credential__c.Hash_Iterations__c</members>
+        <members>Employee_Credential__c.Is_Temporary__c</members>
+        <members>Employee_Credential__c.Password_Hash__c</members>
+        <members>Employee_Credential__c.Password_Salt__c</members>
         <members>Employee_Login__c.Closed_Reason__c</members>
         <members>Employee_Login__c.Contact__c</members>
         <members>Employee_Login__c.Last_Activity_At__c</members>
@@ -210,6 +223,7 @@
         <members>CertHub_Setting__mdt</members>
         <members>Certification__c</members>
         <members>Employee_Certification__c</members>
+        <members>Employee_Credential__c</members>
         <members>Employee_Login__c</members>
         <members>Exam_Voucher__c</members>
         <members>Voucher_Request__c</members>
@@ -235,6 +249,7 @@
         <members>CertHub_Emails/CertHub_T12_Result_Reminder</members>
         <members>CertHub_Emails/CertHub_T13_Complete_Details</members>
         <members>CertHub_Emails/CertHub_T14_Welcome</members>
+        <members>CertHub_Emails/CertHub_T15_Password_Changed</members>
         <members>CertHub_Emails/CertHub_T16_Vouchers_Expiring_Unassigned</members>
         <members>CertHub_Emails/CertHub_T1C_Request_Submitted_Coordinator</members>
         <members>CertHub_Emails/CertHub_T1_Request_Submitted</members>
@@ -253,6 +268,7 @@
         <members>CertHub_Cancel_Request</members>
         <members>CertHub_Deactivate_Employee</members>
         <members>CertHub_Register_Employee</members>
+        <members>CertHub_Resend_Temporary_Password</members>
         <members>CertHub_Review_Request</members>
         <members>CertHub_Verify_Certification</members>
         <name>Flow</name>
@@ -260,9 +276,11 @@
     <types>
         <members>Approval_History__c-Approval History Layout</members>
         <members>CertHub_Log__c-CertHub Log Layout</members>
+        <members>CertHub_Setting__mdt-CertHub Setting Layout</members>
         <members>Certification__c-Certification Layout</members>
         <members>Contact-CertHub Employee Layout</members>
         <members>Employee_Certification__c-Employee Certification Layout</members>
+        <members>Employee_Credential__c-Employee Credential Layout</members>
         <members>Employee_Login__c-Employee Login Layout</members>
         <members>Exam_Voucher__c-Exam Voucher Layout</members>
         <members>Voucher_Request__c-Voucher Request Layout</members>
@@ -294,6 +312,7 @@
     </types>
     <types>
         <members>Contact.Deactivate_Employee</members>
+        <members>Contact.Resend_Temporary_Password</members>
         <members>Employee_Certification__c.Verify_Certification</members>
         <members>Voucher_Request__c.Assign_Voucher</members>
         <members>Voucher_Request__c.Cancel_Request</members>

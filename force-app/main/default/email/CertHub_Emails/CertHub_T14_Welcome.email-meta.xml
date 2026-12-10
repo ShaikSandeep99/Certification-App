@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
     <available>true</available>
-    <description>Employee: welcome after registration. Explains the one-time-code sign-in (no password).</description>
+    <description>Employee: sign-in details with a temporary password (registration or resend). Sent by Apex only; the password is never stored in clear.</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>CertHub T14 Welcome</name>
+    <name>CertHub T14 Welcome and temporary password</name>
     <style>none</style>
-    <subject>Welcome to Certification Hub</subject>
+    <subject>Your Certification Hub sign-in details</subject>
     <type>custom</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

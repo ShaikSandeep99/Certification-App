@@ -11,8 +11,11 @@
 <body>
     <!-- Remote action names are passed as data attributes so the page needs no inline script of its own. -->
     <div id="ch-root"
-        data-action-request-code="{!$RemoteAction.CertHubSiteController.requestCode}"
-        data-action-verify-code="{!$RemoteAction.CertHubSiteController.verifyCode}"
+        data-password-min-length="{!passwordMinLength}"
+        data-action-sign-in="{!$RemoteAction.CertHubSiteController.signIn}"
+        data-action-request-reset="{!$RemoteAction.CertHubSiteController.requestReset}"
+        data-action-reset-password="{!$RemoteAction.CertHubSiteController.resetPassword}"
+        data-action-change-password="{!$RemoteAction.CertHubSiteController.changePassword}"
         data-action-logout="{!$RemoteAction.CertHubSiteController.logout}"
         data-action-get-home="{!$RemoteAction.CertHubSiteController.getHome}"
         data-action-get-catalog="{!$RemoteAction.CertHubSiteController.getCatalog}"

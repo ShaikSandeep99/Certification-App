@@ -68,4 +68,35 @@ private class CertHubUtilTest {
         CertHubSettings.cached = null;
         Assert.isNotNull(CertHubSettings.get(), 'deployed Default record (or defaults)');
     }
+
+    @IsTest
+    static void siteEmailsUseTheEmployeeAddressAndCanDropTheOrgWideSender() {
+        CertHubTestFactory.useSettings(); // no org-wide address configured
+        Contact emp = CertHubTestFactory.employee('Asha', 'Full-time', Date.today().addYears(-1), null);
+
+        // from the site (guest user) the employee is addressed by email, not by record
+        CertHubEmailService.forceGuestContext = true;
+        Messaging.SingleEmailMessage site = CertHubEmailService.build(CertHubEmailService.T6, emp.Id,
+            new List<String>{ 'cc@example.com' }, new Map<String, String>{ 'FirstName' => 'Asha', 'Code' => '123456', 'ValidityMinutes' => '3' });
+        CertHubEmailService.forceGuestContext = false;
+        Assert.isNull(site.getTargetObjectId(), 'site emails are not sent by record');
+        Assert.areEqual(new List<String>{ emp.Company_Email__c }, site.getToAddresses());
+        Assert.isTrue(site.getHtmlBody().contains('123456'));
+        Assert.areEqual(1, [SELECT COUNT() FROM CertHub_Log__c WHERE Source__c = 'CertHubEmailService.build' AND Severity__c = 'Warning'],
+            'a site email without an org-wide sender is logged');
+
+        // the retry copy keeps recipients and content but has no org-wide sender
+        Messaging.SingleEmailMessage copy = CertHubEmailService.withoutOrgWide(site);
+        Assert.isNull(copy.getOrgWideEmailAddressId());
+        Assert.areEqual(site.getToAddresses(), copy.getToAddresses());
+        Assert.areEqual(site.getCcAddresses(), copy.getCcAddresses());
+        Assert.areEqual(site.getSubject(), copy.getSubject());
+        Assert.areEqual(site.getHtmlBody(), copy.getHtmlBody());
+
+        // internal sends keep the record as the recipient
+        Messaging.SingleEmailMessage internal = CertHubEmailService.build(CertHubEmailService.T14, emp.Id, null,
+            new Map<String, String>{ 'FirstName' => 'Asha' });
+        Assert.areEqual(emp.Id, internal.getTargetObjectId());
+        Assert.areEqual(emp.Id, CertHubEmailService.withoutOrgWide(internal).getTargetObjectId());
+    }
 }
