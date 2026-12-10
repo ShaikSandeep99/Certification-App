@@ -70,6 +70,13 @@ public without sharing class CertHubEmailService {
             m.setOrgWideEmailAddressId(owea);
         } else {
             m.setSenderDisplayName('Certification Hub');
+            if (UserInfo.getUserType() == 'Guest') {
+                // Without an org-wide address, site emails (sign-in codes) go out from the guest user's internal
+                // address and are often filtered by the recipient's mail provider. Make that visible in the log.
+                CertHubLogger.log('CertHubEmailService.build', 'Site email ' + templateName +
+                    ' sent without an org-wide address: set Org_Wide_Email_Address__c to a verified address ' +
+                    'that the site guest profile may use.', 'Warning', null);
+            }
         }
         if (ccAddresses != null) {
             List<String> cc = new List<String>();

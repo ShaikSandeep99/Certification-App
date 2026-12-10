@@ -92,7 +92,7 @@
     </values>
     <values>
         <field>Org_Wide_Email_Address__c</field>
-        <value xsi:type="xsd:string">Sk.sandeeplucky.2003@gmail.com</value>
+        <value xsi:type="xsd:string">shaiksandeep2712@gmail.com</value>
     </values>
     <values>
         <field>Employee_Account_Name__c</field>
@@ -100,7 +100,7 @@
     </values>
     <values>
         <field>Site_URL__c</field>
-        <value xsi:nil="true"/>
+        <value xsi:type="xsd:string">https://orgfarm-db2f667d1d-dev-ed.develop.my.salesforce-sites.com/certhub</value>
     </values>
     <values>
         <field>Log_Retention_Days__c</field>
