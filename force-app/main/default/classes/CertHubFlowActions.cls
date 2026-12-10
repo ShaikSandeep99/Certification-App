@@ -216,6 +216,7 @@ public without sharing class CertHubFlowActions {
         CertHubRequestService.actedAs(r); // throws NOT_ALLOWED when the running user may not decide
         res.ok = true;
         res.canAct = true;
+        res.message = 'Ready to review.';
     }
 
     private static void cancelPrepare(Id requestId, Result res) {
@@ -267,6 +268,7 @@ public without sharing class CertHubFlowActions {
         }
         res.ok = true;
         res.canAct = true;
+        res.message = 'Ready to verify.';
     }
 
     private static void verify(Id recordId) {

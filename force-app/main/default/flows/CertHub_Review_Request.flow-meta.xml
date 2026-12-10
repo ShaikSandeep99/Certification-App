@@ -212,7 +212,7 @@
         <locationX>176</locationX>
         <locationY>520</locationY>
         <allowBack>false</allowBack>
-        <allowFinish>false</allowFinish>
+        <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
             <targetReference>Decide</targetReference>

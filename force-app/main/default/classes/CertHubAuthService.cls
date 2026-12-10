@@ -76,12 +76,22 @@ public without sharing class CertHubAuthService {
         if (c.Login_Locked_Until__c != null && c.Login_Locked_Until__c > now) {
             return res;
         }
-        List<Employee_Login__c> rows = [
-            SELECT Id, OTP_Hash__c, OTP_Expires_At__c, OTP_Attempts__c, Status__c
+        // FOR UPDATE cannot be combined with ORDER BY, so find the latest code row first, then lock it by Id.
+        // Status is re-checked in the locking query so a row consumed in between is not used.
+        List<Employee_Login__c> latest = [
+            SELECT Id
             FROM Employee_Login__c
             WHERE Contact__c = :c.Id AND Status__c = :OTP_SENT
             ORDER BY OTP_Requested_At__c DESC
             LIMIT 1
+        ];
+        if (latest.isEmpty()) {
+            return res;
+        }
+        List<Employee_Login__c> rows = [
+            SELECT Id, OTP_Hash__c, OTP_Expires_At__c, OTP_Attempts__c, Status__c
+            FROM Employee_Login__c
+            WHERE Id = :latest[0].Id AND Status__c = :OTP_SENT
             FOR UPDATE
         ];
         if (rows.isEmpty()) {

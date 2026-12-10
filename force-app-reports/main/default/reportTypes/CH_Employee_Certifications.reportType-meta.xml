@@ -18,7 +18,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>OwnerId</field>
+            <field>Owner</field>
             <table>Employee_Certification__c</table>
         </columns>
         <columns>

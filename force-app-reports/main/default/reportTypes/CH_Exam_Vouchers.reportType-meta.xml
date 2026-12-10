@@ -18,7 +18,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>OwnerId</field>
+            <field>Owner</field>
             <table>Exam_Voucher__c</table>
         </columns>
         <columns>

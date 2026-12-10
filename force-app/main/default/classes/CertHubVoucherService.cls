@@ -36,6 +36,8 @@ public without sharing class CertHubVoucherService {
         if (p.availableCount == 0) {
             p.message = 'No voucher available, please purchase. There is no Available ' + r.Certification__r.Name + ' (' +
                 r.Voucher_Type__c + ') voucher that expires on or after ' + CertHubUtil.fmt(p.minExpiry) + '.';
+        } else {
+            p.message = p.availableCount + ' voucher(s) available. Choose one and enter its code.';
         }
         return p;
     }

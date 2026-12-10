@@ -15,13 +15,16 @@
  *
  * Schedule: System.schedule('CertHub Daily', '0 30 5 * * ?', new CertHubDailyJob());
  */
-public without sharing class CertHubDailyJob implements Schedulable, Queueable {
+public without sharing class CertHubDailyJob implements Schedulable {
     public void execute(SchedulableContext sc) {
-        System.enqueueJob(new CertHubDailyJob());
+        System.enqueueJob(new Runner());
     }
 
-    public void execute(QueueableContext qc) {
-        runAll(Date.today());
+    /** Salesforce does not allow one class to be both Schedulable and Queueable, so the work runs here. */
+    public without sharing class Runner implements Queueable {
+        public void execute(QueueableContext qc) {
+            runAll(Date.today());
+        }
     }
 
     public static void runAll(Date today) {
