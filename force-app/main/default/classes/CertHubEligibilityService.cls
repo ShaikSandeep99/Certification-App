@@ -160,6 +160,10 @@ public without sharing class CertHubEligibilityService {
 
         List<Employee_Certification__c> passed = validPassed(ctx.certsByEmployee.get(emp.Id), today);
 
+        if (cert != null) {
+            res.add(notAlreadyCertified(cert, passed));
+        }
+
         // Employment rules
         if (emp.Employment_Type__c == 'Intern') {
             res.add(new Rule('ELG-01', 'Interns are eligible (no tenure rule)', true, null));
@@ -285,6 +289,21 @@ public without sharing class CertHubEligibilityService {
             }
         }
         return coordinator;
+    }
+
+    /**
+     * CERT-06, not already certified: a valid Passed record (see validPassed) for this certification blocks a request.
+     * Failed, Expired or Planned records do not. Used by evaluate and by the approval re-check (D-10).
+     */
+    public static Rule notAlreadyCertified(Certification__c cert, List<Employee_Certification__c> validPassedCerts) {
+        Boolean holds = false;
+        for (Employee_Certification__c ec : validPassedCerts) {
+            if (ec.Certification__c == cert.Id) {
+                holds = true;
+            }
+        }
+        return new Rule('CERT-06', 'Not already certified', !holds,
+            holds ? 'You already hold ' + cert.Name + '. Use Record maintenance on My certifications to keep it valid.' : null);
     }
 
     /** Passed and not past expiry: an expired certification does not count (Open Decision #8). */

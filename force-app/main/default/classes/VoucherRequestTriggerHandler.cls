@@ -2,7 +2,7 @@
  * Backstop for every channel (site, Lightning, Data Loader, API) - D-09:
  *  - new requests: defaults, snapshots and the full eligibility check
  *  - status transitions only along the allowed lifecycle (REQ-08)
- *  - yearly limit re-checked on approval (D-10)
+ *  - yearly limit and "not already certified" (CERT-06) re-checked on approval (D-10)
  *  - T1 on creation, T3 on rejection, Planned certification when the exam is scheduled (CERT-07)
  */
 public without sharing class VoucherRequestTriggerHandler {
@@ -100,12 +100,26 @@ public without sharing class VoucherRequestTriggerHandler {
             return;
         }
         Set<Id> empIds = new Set<Id>();
+        Set<Id> certIds = new Set<Id>();
         for (Voucher_Request__c r : approvals) {
             empIds.add(r.Employee__c);
+            certIds.add(r.Certification__c);
         }
         CertHubEligibilityService.Context ctx = CertHubEligibilityService.loadContext(empIds);
+        Map<Id, Certification__c> certs = CertHubEligibilityService.loadCertifications(certIds);
         Integer limitFy = CertHubSettings.vouchersPerFy();
+        Date today = Date.today();
         for (Voucher_Request__c r : approvals) {
+            // CERT-06: the employee may have passed this certification since the request was submitted
+            Certification__c cert = certs.get(r.Certification__c);
+            if (cert != null) {
+                CertHubEligibilityService.Rule held = CertHubEligibilityService.notAlreadyCertified(
+                    cert, CertHubEligibilityService.validPassed(ctx.certsByEmployee.get(r.Employee__c), today));
+                if (!held.passed) {
+                    r.addError('Cannot approve: the employee already holds ' + cert.Name + ' (CERT-06).');
+                    continue;
+                }
+            }
             Integer counted = 0;
             for (Voucher_Request__c other : ctx.requestsByEmployee.get(r.Employee__c)) {
                 if (other.Id != r.Id && other.Financial_Year__c == r.Financial_Year__c &&
@@ -168,22 +182,60 @@ public without sharing class VoucherRequestTriggerHandler {
         }
     }
 
-    /** CERT-07: one Planned record per request when the exam is scheduled. */
+    /**
+     * CERT-07: a Planned record for the request when the exam is scheduled. CERT-06 allows one record per employee
+     * and certification, so an existing record (for example Failed or Expired) is reused: it is linked to this
+     * request, set to Planned and its old result is cleared. A new record is inserted only when none exists.
+     */
     private static void createPlannedCertifications(List<Voucher_Request__c> rows) {
         Set<Id> ids = new Set<Id>();
+        Set<String> keys = new Set<String>();
         for (Voucher_Request__c r : rows) {
             ids.add(r.Id);
+            keys.add(EmployeeCertificationTriggerHandler.keyOf(r.Employee__c, r.Certification__c));
         }
         Set<Id> already = new Set<Id>();
+        Map<String, Employee_Certification__c> byKey = new Map<String, Employee_Certification__c>();
         for (Employee_Certification__c ec : [
-            SELECT Voucher_Request__c FROM Employee_Certification__c WHERE Voucher_Request__c IN :ids
+            SELECT Id, Voucher_Request__c, Duplicate_Key__c FROM Employee_Certification__c
+            WHERE Voucher_Request__c IN :ids OR Duplicate_Key__c IN :keys
         ]) {
-            already.add(ec.Voucher_Request__c);
+            if (ec.Voucher_Request__c != null && ids.contains(ec.Voucher_Request__c)) {
+                already.add(ec.Voucher_Request__c);
+            }
+            byKey.put(ec.Duplicate_Key__c, ec);
         }
-        List<Employee_Certification__c> inserts = new List<Employee_Certification__c>();
+        Map<Id, Employee_Certification__c> updates = new Map<Id, Employee_Certification__c>();
+        Map<String, Employee_Certification__c> inserts = new Map<String, Employee_Certification__c>();
         for (Voucher_Request__c r : rows) {
-            if (!already.contains(r.Id)) {
-                inserts.add(new Employee_Certification__c(
+            if (already.contains(r.Id)) {
+                continue;
+            }
+            String key = EmployeeCertificationTriggerHandler.keyOf(r.Employee__c, r.Certification__c);
+            Employee_Certification__c existing = byKey.get(key);
+            if (existing != null) {
+                updates.put(existing.Id, new Employee_Certification__c(
+                    Id = existing.Id,
+                    Voucher_Request__c = r.Id,
+                    Status__c = 'Planned',
+                    Exam_Date__c = r.Scheduled_Exam_Date__c,
+                    Source__c = 'Site',
+                    // the previous attempt's result no longer applies
+                    Issue_Date__c = null,
+                    Score__c = null,
+                    Credential_ID__c = null,
+                    Credential_URL__c = null,
+                    Verified__c = false,
+                    Verified_By__c = null,
+                    Verified_On__c = null,
+                    Maintenance_Completed_On__c = null,
+                    Alert_90_Sent_On__c = null,
+                    Alert_60_Sent_On__c = null,
+                    Alert_30_Sent_On__c = null,
+                    Details_Needed__c = false
+                ));
+            } else if (!inserts.containsKey(key)) {
+                inserts.put(key, new Employee_Certification__c(
                     Employee__c = r.Employee__c,
                     Certification__c = r.Certification__c,
                     Voucher_Request__c = r.Id,
@@ -194,7 +246,8 @@ public without sharing class VoucherRequestTriggerHandler {
                 ));
             }
         }
-        insert inserts;
+        update updates.values();
+        insert inserts.values();
     }
 
     private static List<Voucher_Request__c> loadForEmail(List<Id> ids) {

@@ -792,7 +792,6 @@
             }).then(function (d) {
                 state.certs = null; state.home = null;
                 var msg = isResult ? 'Result saved.' : 'Details saved.';
-                if (d && d.warning) { msg += ' ' + d.warning; }
                 if (isResult && status.value === 'Passed') { msg += ' Your Coordinator will verify the certificate.'; }
                 navigate('#certs', msg);
             }, function (err) { done(); errorBox(errBox, err); });
@@ -863,7 +862,7 @@
                     return uploadIfAny(d.recordId, picker).then(function () { return d; });
                 }).then(function (d) {
                     state.certs = null; state.home = null;
-                    navigate('#certs', 'Certification added. Your Coordinator will verify it.' + (d && d.warning ? ' ' + d.warning : ''));
+                    navigate('#certs', 'Certification added. Your Coordinator will verify it.');
                 }, function (err) { done(); errorBox(errBox, err); });
             });
             render(shell('certs', [

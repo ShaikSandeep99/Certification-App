@@ -17,7 +17,6 @@ public without sharing class CertHubCertificationService {
     public class SaveResult {
         public Boolean ok = true;
         public Id recordId;
-        public String warning;
         public String newExpiry;
     }
 
@@ -70,18 +69,20 @@ public without sharing class CertHubCertificationService {
 
         SaveResult out = new SaveResult();
         out.recordId = ec.Id;
-        if (ec.Status__c == 'Passed') {
-            out.warning = duplicateWarning(contactId, ec.Certification__c, ec.Id);
-        }
         return out;
     }
 
     /** Adds an older or self-funded certification (Source = Site). The Coordinator verifies it. */
     public static SaveResult addCertification(Id contactId, Payload p) {
         Id certId = CertHubUtil.toId(p.certificationId);
-        List<Certification__c> certs = [SELECT Id FROM Certification__c WHERE Id = :certId LIMIT 1];
+        List<Certification__c> certs = [SELECT Id, Name FROM Certification__c WHERE Id = :certId LIMIT 1];
         if (certs.isEmpty()) {
             throw CertHubException.of('VALIDATION', 'Choose a certification from the catalog.');
+        }
+        // CERT-06: one record per employee and certification
+        if ([SELECT COUNT() FROM Employee_Certification__c WHERE Employee__c = :contactId AND Certification__c = :certId] > 0) {
+            throw CertHubException.of('DUPLICATE', 'You already have ' + certs[0].Name + ' in My certifications. ' +
+                'Use Update details or Record maintenance on that record.');
         }
         Date today = Date.today();
         Date examDate = CertHubUtil.parseDate(p.examDate);
@@ -104,7 +105,6 @@ public without sharing class CertHubCertificationService {
             OwnerId = emp.Coordinator__c != null ? emp.Coordinator__c : CertHubSessionUtil.ownerFor(contactId)
         );
         SaveResult out = new SaveResult();
-        out.warning = duplicateWarning(contactId, certId, null);
         insert ec;
         out.recordId = ec.Id;
         return out;
@@ -172,16 +172,6 @@ public without sharing class CertHubCertificationService {
         if (url != null && url.length() > 255) {
             throw CertHubException.of('VALIDATION', 'The credential URL is too long.');
         }
-    }
-
-    /** CERT-06: renewals create a new record; warn (do not block) when one already exists. */
-    private static String duplicateWarning(Id contactId, Id certId, Id excludeId) {
-        Integer n = [
-            SELECT COUNT() FROM Employee_Certification__c
-            WHERE Employee__c = :contactId AND Certification__c = :certId AND Status__c IN ('Passed', 'Expired')
-            AND Id != :excludeId
-        ];
-        return n > 0 ? 'You already have a record for this certification. This one is kept as a renewal.' : null;
     }
 
     private static String trimToNull(String s) {

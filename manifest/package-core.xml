@@ -15,6 +15,7 @@
         <members>CertHubFileService</members>
         <members>CertHubFlowActions</members>
         <members>CertHubFlowActionsTest</members>
+        <members>CertHubOneRecordPerCertTest</members>
         <members>CertHubHomeController</members>
         <members>CertHubHomeControllerTest</members>
         <members>CertHubLogger</members>

@@ -14,14 +14,17 @@ public without sharing class EmployeeCertificationTriggerHandler {
             }
         }
         Map<Id, Certification__c> certs = new Map<Id, Certification__c>([
-            SELECT Id, Validity_Months__c FROM Certification__c WHERE Id IN :certIds
+            SELECT Id, Name, Validity_Months__c FROM Certification__c WHERE Id IN :certIds
         ]);
         Date today = Date.today();
         for (Employee_Certification__c ec : rows) {
-            Employee_Certification__c old = oldMap == null ? null : oldMap.get(ec.Id);
             if (ec.Employee__c != null && ec.Certification__c != null) {
-                ec.Duplicate_Key__c = String.valueOf(ec.Employee__c) + '-' + String.valueOf(ec.Certification__c);
+                ec.Duplicate_Key__c = keyOf(ec.Employee__c, ec.Certification__c);
             }
+        }
+        blockDuplicates(rows, oldMap, certs);
+        for (Employee_Certification__c ec : rows) {
+            Employee_Certification__c old = oldMap == null ? null : oldMap.get(ec.Id);
             // expiry = latest of issue or maintenance date + validity months; blank when validity is 0
             Date base = ec.Issue_Date__c;
             if (ec.Maintenance_Completed_On__c != null && (base == null || ec.Maintenance_Completed_On__c > base)) {
@@ -50,6 +53,77 @@ public without sharing class EmployeeCertificationTriggerHandler {
                 ec.Verified_By__c = null;
                 ec.Verified_On__c = null;
             }
+        }
+    }
+
+    /** Employee + certification key; the unique field Duplicate_Key__c holds it (one record per pair). */
+    public static String keyOf(Id employeeId, Id certificationId) {
+        return String.valueOf(employeeId) + '-' + String.valueOf(certificationId);
+    }
+
+    /**
+     * CERT-06: one record per employee and certification. Checks new records, and updated records whose employee
+     * or certification changed, against saved records and against each other in the same batch, so the user gets
+     * a clear message before the unique index on Duplicate_Key__c would reject the row.
+     */
+    private static void blockDuplicates(List<Employee_Certification__c> rows, Map<Id, Employee_Certification__c> oldMap,
+            Map<Id, Certification__c> certs) {
+        List<Boolean> check = new List<Boolean>();
+        Set<String> keys = new Set<String>();
+        Set<Id> employeeIds = new Set<Id>();
+        Set<Id> batchIds = new Set<Id>();
+        for (Employee_Certification__c ec : rows) {
+            if (ec.Id != null) {
+                batchIds.add(ec.Id);
+            }
+            Employee_Certification__c old = oldMap == null ? null : oldMap.get(ec.Id);
+            Boolean changed = ec.Duplicate_Key__c != null &&
+                (old == null || old.Employee__c != ec.Employee__c || old.Certification__c != ec.Certification__c);
+            check.add(changed);
+            if (changed) {
+                keys.add(ec.Duplicate_Key__c);
+                employeeIds.add(ec.Employee__c);
+            }
+        }
+        if (keys.isEmpty()) {
+            return;
+        }
+        // saved records with the same key; records in this batch are judged by their new values below
+        Map<String, Employee_Certification__c> saved = new Map<String, Employee_Certification__c>();
+        for (Employee_Certification__c ec : [
+            SELECT Id, Name, Duplicate_Key__c FROM Employee_Certification__c
+            WHERE Duplicate_Key__c IN :keys AND Id NOT IN :batchIds
+        ]) {
+            saved.put(ec.Duplicate_Key__c, ec);
+        }
+        // every row of the batch (checked or not) claims its key, so a changed row cannot take an unchanged row's key
+        Map<String, Employee_Certification__c> claimed = new Map<String, Employee_Certification__c>();
+        for (Integer i = 0; i < rows.size(); i++) {
+            Employee_Certification__c ec = rows[i];
+            if (ec.Duplicate_Key__c != null && !check[i] && !claimed.containsKey(ec.Duplicate_Key__c)) {
+                claimed.put(ec.Duplicate_Key__c, ec);
+            }
+        }
+        Map<Id, Contact> employees = new Map<Id, Contact>([SELECT Id, Name FROM Contact WHERE Id IN :employeeIds]);
+        for (Integer i = 0; i < rows.size(); i++) {
+            if (!check[i]) {
+                continue;
+            }
+            Employee_Certification__c ec = rows[i];
+            Employee_Certification__c other = saved.get(ec.Duplicate_Key__c);
+            if (other == null) {
+                other = claimed.get(ec.Duplicate_Key__c);
+            }
+            if (other == null) {
+                claimed.put(ec.Duplicate_Key__c, ec);
+                continue;
+            }
+            Contact emp = employees.get(ec.Employee__c);
+            Certification__c cert = certs.get(ec.Certification__c);
+            String recordName = other.Name != null ? other.Name : 'another row in this save';
+            ec.addError((emp == null ? 'This employee' : emp.Name) + ' already has ' +
+                (cert == null ? 'this certification' : cert.Name) + ' (' + recordName + '). ' +
+                'Open that record and update it instead.');
         }
     }
 

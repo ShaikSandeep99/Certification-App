@@ -576,7 +576,16 @@ public without sharing class CertHubSiteController {
                 }
                 out.certifications.add(d);
             }
-            out.catalog = buildCatalog(contactId);
+            // the Add form lists only certifications the employee has no record of yet (CERT-06: one record each)
+            Set<Id> recorded = new Set<Id>();
+            for (Employee_Certification__c ec : [SELECT Certification__c FROM Employee_Certification__c WHERE Employee__c = :contactId]) {
+                recorded.add(ec.Certification__c);
+            }
+            for (CatalogItemDTO item : buildCatalog(contactId)) {
+                if (!recorded.contains(Id.valueOf(item.id))) {
+                    out.catalog.add(item);
+                }
+            }
             return ok(out);
         } catch (Exception e) {
             return handle(e, 'getMyCertifications');
@@ -590,7 +599,7 @@ public without sharing class CertHubSiteController {
             CertHubCertificationService.Payload p = (CertHubCertificationService.Payload) JSON.deserialize(
                 payloadJson, CertHubCertificationService.Payload.class);
             CertHubCertificationService.SaveResult r = CertHubCertificationService.recordResult(contactId, CertHubUtil.toId(recordId), p);
-            return ok(new Map<String, String>{ 'recordId' => r.recordId, 'warning' => r.warning });
+            return ok(new Map<String, String>{ 'recordId' => r.recordId });
         } catch (Exception e) {
             return handle(e, 'recordResult');
         }
@@ -603,7 +612,7 @@ public without sharing class CertHubSiteController {
             CertHubCertificationService.Payload p = (CertHubCertificationService.Payload) JSON.deserialize(
                 payloadJson, CertHubCertificationService.Payload.class);
             CertHubCertificationService.SaveResult r = CertHubCertificationService.addCertification(contactId, p);
-            return ok(new Map<String, String>{ 'recordId' => r.recordId, 'warning' => r.warning });
+            return ok(new Map<String, String>{ 'recordId' => r.recordId });
         } catch (Exception e) {
             return handle(e, 'addCertification');
         }
