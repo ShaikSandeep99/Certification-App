@@ -99,6 +99,37 @@ public without sharing class CertHubRegistrationService {
         update new Contact(Id = contactId, Is_Active__c = false, Deactivation_Reason__c = CertHubUtil.truncate(reason, 255));
     }
 
+    /** Checks an employee can be activated; returns the Contact (with Name) for the Activate Employee screen. */
+    public static Contact activatePrepare(Id contactId) {
+        List<Contact> cs = [
+            SELECT Id, Name, Is_Active__c, Coordinator__c, Deactivation_Reason__c, RecordType.DeveloperName
+            FROM Contact WHERE Id = :contactId LIMIT 1
+        ];
+        if (cs.isEmpty() || cs[0].RecordType.DeveloperName != 'Employee') {
+            throw CertHubException.notFound();
+        }
+        if (cs[0].Is_Active__c == true) {
+            throw CertHubException.of('NOT_ALLOWED', 'This employee is already active.');
+        }
+        return cs[0];
+    }
+
+    /**
+     * Reactivates an employee (Activate Employee action). The Contact trigger clears the deactivation reason and
+     * any lockout. Optionally issues a new temporary password with the same logic as Resend Temporary Password.
+     */
+    public static void activate(Id contactId, Boolean sendTempPassword) {
+        Contact c = activatePrepare(contactId);
+        Contact upd = new Contact(Id = c.Id, Is_Active__c = true);
+        if (c.Coordinator__c == null) {
+            upd.Coordinator__c = UserInfo.getUserId(); // CertHub_Coordinator_Required needs one on active employees
+        }
+        update upd;
+        if (sendTempPassword == true) {
+            CertHubAuthService.issueTemporaryPassword(c.Id);
+        }
+    }
+
     public static Id employeeRecordTypeId() {
         Schema.RecordTypeInfo info = Schema.SObjectType.Contact.getRecordTypeInfosByDeveloperName().get('Employee');
         return info == null ? null : info.getRecordTypeId();

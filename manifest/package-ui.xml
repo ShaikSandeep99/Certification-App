@@ -9,6 +9,7 @@
         <name>CustomTab</name>
     </types>
     <types>
+        <members>CertHub_Employee_Record_Page</members>
         <members>CertHub_Home</members>
         <name>FlexiPage</name>
     </types>

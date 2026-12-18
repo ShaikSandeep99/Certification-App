@@ -4,7 +4,7 @@
  * values the next screen needs. Errors are returned as messages so the flow can show them on a screen.
  *
  * Actions: reviewPrepare, reviewDecide, assignPrepare, assignNoVoucher, assignVoucher, cancelPrepare,
- *          cancel, register, deactivate, resendTempPassword, verifyPrepare, verify
+ *          cancel, register, deactivate, activatePrepare, activate, resendTempPassword, verifyPrepare, verify
  */
 public without sharing class CertHubFlowActions {
     public class Request {
@@ -36,6 +36,8 @@ public without sharing class CertHubFlowActions {
         public String employmentType;
         @InvocableVariable(label='Date of joining')
         public Date dateOfJoining;
+        @InvocableVariable(label='Email a new temporary password (activate)')
+        public Boolean sendTempPassword;
     }
 
     public class Result {
@@ -138,6 +140,22 @@ public without sharing class CertHubFlowActions {
                     CertHubRegistrationService.deactivate(req.recordId, req.comments);
                     res.ok = true;
                     res.message = 'The employee was deactivated. Open site sessions were closed.';
+                }
+                when 'activatePrepare' {
+                    Contact c = CertHubRegistrationService.activatePrepare(req.recordId);
+                    res.ok = true;
+                    res.canAct = true;
+                    res.contactId = c.Id;
+                    res.summary = c.Name;
+                    res.details = String.isBlank(c.Deactivation_Reason__c) ? null : 'Deactivation reason: ' + c.Deactivation_Reason__c;
+                    res.message = 'Ready to activate.';
+                }
+                when 'activate' {
+                    Boolean send = req.sendTempPassword == true;
+                    CertHubRegistrationService.activate(req.recordId, send);
+                    res.ok = true;
+                    res.contactId = req.recordId;
+                    res.message = 'The employee was activated.' + (send ? ' A new temporary password was emailed.' : '');
                 }
                 when 'resendTempPassword' {
                     resendTemporaryPassword(req.recordId);
@@ -298,7 +316,7 @@ public without sharing class CertHubFlowActions {
         }
         Contact c = cs[0];
         if (c.Is_Active__c != true) {
-            throw CertHubException.of('VALIDATION', 'The employee is inactive. Reactivate them by registering them again.');
+            throw CertHubException.of('VALIDATION', 'The employee is inactive. Use Activate Employee first.');
         }
         if (c.Must_Change_Password__c != true && CertHubAuthService.hasCredential(c.Id)) {
             throw CertHubException.of('VALIDATION', 'This employee has already set their own password. They can use Forgot password on the sign-in page.');

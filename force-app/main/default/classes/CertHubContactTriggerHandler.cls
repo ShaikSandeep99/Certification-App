@@ -1,7 +1,8 @@
 /**
  * Employee Contact automation (record type Employee only):
  *  before save - lower-case company email and copy to Email (EMP-01, ALR-03), default the parent Account
- *                (D-01), default the Coordinator from settings, owner = Coordinator (SEC-02)
+ *                (D-01), default the Coordinator from settings, owner = Coordinator (SEC-02); on reactivation
+ *                (Portal Active false -> true) clear Deactivation Reason, failed logins and the lockout
  *  after update - deactivation closes open site sessions (EMP-04)
  */
 public without sharing class CertHubContactTriggerHandler {
@@ -37,6 +38,13 @@ public without sharing class CertHubContactTriggerHandler {
                     accountId = employeeAccountId();
                 }
                 c.AccountId = accountId;
+            }
+            // reactivated by any route (Activate Employee, editing the checkbox, Register Employee, data load):
+            // the old deactivation reason and any sign-in lockout no longer apply
+            if (old != null && old.Is_Active__c != true && c.Is_Active__c == true) {
+                c.Deactivation_Reason__c = null;
+                c.Failed_Login_Count__c = 0;
+                c.Login_Locked_Until__c = null;
             }
             Boolean coordinatorChanged = old == null || old.Coordinator__c != c.Coordinator__c;
             if (c.Coordinator__c != null && coordinatorChanged && c.OwnerId != c.Coordinator__c) {
