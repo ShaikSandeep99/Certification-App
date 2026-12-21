@@ -3,6 +3,16 @@
 public class CertHubTestFactory {
     private static Integer seq = 0;
 
+    /**
+     * Domain for test employee emails. The CertHub_Email_Domain validation rule reads the org's real CertHub Setting
+     * (tests cannot override custom metadata in a formula), so test data must use the configured domain when one is set.
+     */
+    public static String emailDomain() {
+        CertHub_Setting__mdt real = CertHub_Setting__mdt.getInstance('Default');
+        String d = real == null ? null : real.Allowed_Email_Domain__c;
+        return String.isBlank(d) ? 'example.com' : d.trim().toLowerCase();
+    }
+
     /** Deterministic settings for tests: the given user is Coordinator; no backup, no domain rule. */
     public static CertHub_Setting__mdt useSettings(User coordinator) {
         CertHub_Setting__mdt s = CertHubSettings.defaults();
@@ -37,7 +47,7 @@ public class CertHubTestFactory {
             RecordTypeId = employeeRecordTypeId(),
             FirstName = firstName,
             LastName = 'Tester',
-            Company_Email__c = key + '@example.com',
+            Company_Email__c = key + '@' + emailDomain(),
             Employee_ID__c = 'EMP-' + key.right(10),
             Department__c = 'Salesforce',
             Employment_Type__c = employmentType,
@@ -127,7 +137,8 @@ public class CertHubTestFactory {
     /** Approved request with an assigned voucher (as the Assign Voucher flow leaves it). */
     public static Voucher_Request__c assigned(Contact emp, Certification__c cert, Date voucherExpiry) {
         Voucher_Request__c r = approved(emp, cert);
-        Exam_Voucher__c v = voucher(cert.Id, r.Voucher_Type__c, voucherExpiry);
+        // the request may have no type yet (nothing was in stock at submit); a 50% voucher is a typical one
+        Exam_Voucher__c v = voucher(cert.Id, r.Voucher_Type__c != null ? r.Voucher_Type__c : CertHubSettings.VOUCHER_HALF, voucherExpiry);
         v.Status__c = 'Assigned';
         v.Assigned_Employee__c = emp.Id;
         v.Voucher_Request__c = r.Id;

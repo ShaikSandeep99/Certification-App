@@ -3,8 +3,14 @@
  * Admins change values in Setup > Custom Metadata Types without a deployment (ELG-05, D-08).
  */
 public without sharing class CertHubSettings {
+    /** Voucher Type = share of the exam cost the COMPANY pays; the employee pays the rest. */
     public static final String VOUCHER_FULL = 'Full';
+    public static final String VOUCHER_75 = '75%';
     public static final String VOUCHER_HALF = '50%';
+    public static final String VOUCHER_25 = '25%';
+    public static final Map<String, Integer> COMPANY_PCT = new Map<String, Integer>{
+        VOUCHER_FULL => 100, VOUCHER_75 => 75, VOUCHER_HALF => 50, VOUCHER_25 => 25
+    };
 
     @TestVisible
     private static CertHub_Setting__mdt cached;
@@ -59,10 +65,6 @@ public without sharing class CertHubSettings {
         Integer m = intOr(get().FY_Start_Month__c, 4);
         return (m < 1 || m > 12) ? 4 : m;
     }
-    public static Decimal employeeSharePct() {
-        Decimal p = get().Employee_Share_Pct__c;
-        return p == null ? 50 : p;
-    }
     public static Integer otpValidityMinutes() { return intOr(get().OTP_Validity_Minutes__c, 3); }
     public static Integer otpMaxAttempts() { return intOr(get().OTP_Max_Attempts__c, 5); }
     public static Integer lockoutMinutes() { return intOr(get().Lockout_Minutes__c, 15); }
@@ -95,13 +97,18 @@ public without sharing class CertHubSettings {
     public static Integer logRetentionDays() { return intOr(get().Log_Retention_Days__c, 90); }
     public static Integer loginRowRetentionDays() { return intOr(get().Login_Row_Retention_Days__c, 7); }
 
-    /** Voucher type for an employment type, from the policy in settings (ELG-04). */
+    /**
+     * Fixed voucher type for an employment type: interns always get Full (the cost is deducted from salary).
+     * For everyone else the type comes from the Exam Voucher in stock, so this returns null
+     * (FullTime_Voucher_Type__c is no longer used).
+     */
     public static String voucherTypeFor(String employmentType) {
-        String v = employmentType == 'Intern' ? get().Intern_Voucher_Type__c : get().FullTime_Voucher_Type__c;
-        if (v == VOUCHER_HALF || v == VOUCHER_FULL) {
-            return v;
-        }
-        return employmentType == 'Intern' ? VOUCHER_FULL : VOUCHER_HALF;
+        return employmentType == 'Intern' ? VOUCHER_FULL : null;
+    }
+
+    /** Share of the exam cost the company pays for a voucher type: Full 100, 75% 75, 50% 50, 25% 25; null if unknown. */
+    public static Integer companyPct(String voucherType) {
+        return voucherType == null ? null : COMPANY_PCT.get(voucherType);
     }
 
     public static Id coordinatorUserId() { return userIdFor(get().Coordinator_Username__c); }

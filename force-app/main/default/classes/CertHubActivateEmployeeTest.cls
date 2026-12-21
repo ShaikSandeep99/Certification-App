@@ -11,7 +11,7 @@ private class CertHubActivateEmployeeTest {
             RecordTypeId = CertHubTestFactory.employeeRecordTypeId(),
             FirstName = 'Ravi',
             LastName = 'Tester',
-            Company_Email__c = key + '@example.com',
+            Company_Email__c = key + '@' + CertHubTestFactory.emailDomain(),
             Employee_ID__c = 'EMP-' + key.right(10),
             Department__c = 'Salesforce',
             Employment_Type__c = 'Full-time',

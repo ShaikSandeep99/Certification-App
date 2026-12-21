@@ -71,6 +71,7 @@ public without sharing class CertHubSiteController {
         public Boolean canCancel = false;
         public Boolean canSchedule = false;
         public String voucherType;
+        public String yourShare;
         public String voucherNumber;
         public String voucherExpiry;
         public String voucherExpiryIso;
@@ -140,6 +141,8 @@ public without sharing class CertHubSiteController {
         public String declarationText;
         public String declarationVersion;
         public Integer sharePct;
+        public Integer companyPct;
+        public Boolean voucherInStock;
         public String todayIso;
     }
 
@@ -302,6 +305,7 @@ public without sharing class CertHubSiteController {
         for (Voucher_Request__c r : [
             SELECT Id, Name, Status__c, Request_Date__c, Financial_Year__c, Certification__r.Name, Rejection_Reason__c,
                 Preferred_Exam_Date__c, Scheduled_Exam_Date__c, Voucher_Type__c, Voucher__r.Name, Voucher__r.Expiry_Date__c,
+                Employee_Share__c, Salary_Deduction_Applicable__c, Deduction_Amount__c,
                 Voucher__r.Assigned_On__c, Exam_Outcome__c, Cancellation_Reason__c, LastModifiedDate
             FROM Voucher_Request__c
             WHERE Employee__c = :contactId
@@ -315,7 +319,8 @@ public without sharing class CertHubSiteController {
             d.raised = CertHubUtil.fmt(r.Request_Date__c);
             d.financialYear = r.Financial_Year__c;
             d.status = r.Status__c;
-            d.voucherType = r.Voucher_Type__c;
+            d.voucherType = String.isBlank(r.Voucher_Type__c) ? 'Set when a voucher is purchased' : r.Voucher_Type__c;
+            d.yourShare = yourShare(r);
             d.preferredDate = CertHubUtil.fmt(r.Preferred_Exam_Date__c);
             d.scheduledDate = CertHubUtil.fmt(r.Scheduled_Exam_Date__c);
             d.scheduledDateIso = CertHubUtil.iso(r.Scheduled_Exam_Date__c);
@@ -485,12 +490,29 @@ public without sharing class CertHubSiteController {
             p.declarationRequired = res.declarationRequired;
             p.declarationText = res.declarationText;
             p.declarationVersion = res.declarationVersion;
-            p.sharePct = CertHubSettings.employeeSharePct().intValue();
+            p.sharePct = res.employeePct; // what the employee pays; null when no voucher is in stock
+            p.companyPct = res.companyPct;
+            p.voucherInStock = res.voucherInStock;
             p.todayIso = CertHubUtil.iso(today);
             return ok(p);
         } catch (Exception e) {
             return handle(e, 'getRequestPreview');
         }
+    }
+
+    /** "Your share" on My requests, from the request snapshot (updated from the assigned voucher). */
+    public static String yourShare(Voucher_Request__c r) {
+        if (r.Salary_Deduction_Applicable__c == true) {
+            return CertHubUtil.money(r.Deduction_Amount__c) + ' (salary deduction)';
+        }
+        if (String.isBlank(r.Voucher_Type__c)) {
+            return 'Set when a voucher is purchased';
+        }
+        if (r.Employee_Share__c == null || r.Employee_Share__c <= 0) {
+            return 'None - the company pays the full cost';
+        }
+        Integer pct = CertHubSettings.companyPct(r.Voucher_Type__c);
+        return CertHubUtil.money(r.Employee_Share__c) + (pct == null ? '' : ' (' + (100 - pct) + '%)');
     }
 
     public class SubmitPayload {
@@ -566,7 +588,7 @@ public without sharing class CertHubSiteController {
                 d.proofFileName = ec.Proof_File_Name__c;
                 d.maintenanceDate = CertHubUtil.fmt(ec.Maintenance_Completed_On__c);
                 d.canRecordResult = ec.Status__c == 'Planned' || ec.Status__c == 'Requested';
-                d.canEditDetails = ec.Status__c == 'Passed';
+                d.canEditDetails = CertHubCertificationService.canEditDetails(ec); // locked once verified
                 d.canRecordMaintenance = (ec.Status__c == 'Passed' || ec.Status__c == 'Expired') && ec.Expiry_Date__c != null;
                 if (ec.Status__c == 'Passed' && d.daysLeft != null && d.daysLeft <= 90) {
                     out.expiringSoon++;

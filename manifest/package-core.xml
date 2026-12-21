@@ -9,6 +9,7 @@
         <members>CertHubCrypto</members>
         <members>CertHubDailyJob</members>
         <members>CertHubDailyJobTest</members>
+        <members>CertHubEditLockTest</members>
         <members>CertHubEligibilityService</members>
         <members>CertHubEligibilityServiceTest</members>
         <members>CertHubEmailService</members>
@@ -31,10 +32,13 @@
         <members>CertHubTestFactory</members>
         <members>CertHubUtil</members>
         <members>CertHubUtilTest</members>
+        <members>CertHubVoucherExpiryTest</members>
         <members>CertHubVoucherService</members>
         <members>CertHubVoucherServiceTest</members>
+        <members>CertHubVoucherTypeTest</members>
         <members>EmployeeCertificationTriggerHandler</members>
         <members>EmployeeCertificationTriggerTest</members>
+        <members>ExamVoucherTriggerHandler</members>
         <members>VoucherRequestTriggerHandler</members>
         <name>ApexClass</name>
     </types>
@@ -48,6 +52,7 @@
     <types>
         <members>CertHubContactTrigger</members>
         <members>EmployeeCertificationTrigger</members>
+        <members>ExamVoucherTrigger</members>
         <members>VoucherRequestTrigger</members>
         <name>ApexTrigger</name>
     </types>

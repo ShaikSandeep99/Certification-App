@@ -3,7 +3,8 @@
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <fullName>Declaration_Text_Share__c</fullName>
-    <label>Declaration Text (50% share)</label>
+    <description>Declaration shown to non-interns when they request a voucher. When the voucher in stock has an employee share, the site puts the amount in front of this text.</description>
+    <label>Declaration Text (employee share)</label>
     <length>2000</length>
     <type>LongTextArea</type>
     <visibleLines>4</visibleLines>

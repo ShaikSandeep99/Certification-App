@@ -55,7 +55,13 @@ private class CertHubUtilTest {
         Assert.isNull(CertHubEmailService.build(CertHubEmailService.T1, null, null, null));
         CertHubEmailService.sendOne(m, 'test');
         Assert.areEqual('Full', CertHubSettings.voucherTypeFor('Intern'));
-        Assert.areEqual('50%', CertHubSettings.voucherTypeFor('Full-time'));
+        // full-time staff: the type comes from the voucher in stock, not from settings
+        Assert.isNull(CertHubSettings.voucherTypeFor('Full-time'));
+        Assert.areEqual(100, CertHubSettings.companyPct('Full'));
+        Assert.areEqual(75, CertHubSettings.companyPct('75%'));
+        Assert.areEqual(50, CertHubSettings.companyPct('50%'));
+        Assert.areEqual(25, CertHubSettings.companyPct('25%'));
+        Assert.isNull(CertHubSettings.companyPct(null));
         Assert.areEqual(UserInfo.getUserId(), CertHubSettings.coordinatorUserId());
         Assert.isNull(CertHubSettings.backupApproverId());
         Assert.isNull(CertHubSettings.orgWideEmailId());

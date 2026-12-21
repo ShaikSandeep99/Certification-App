@@ -20,13 +20,23 @@ public without sharing class CertHubCertificationService {
         public String newExpiry;
     }
 
+    public static final String VERIFIED_LOCKED = 'This certification is verified, so it can no longer be changed here. ' +
+        'Ask your Coordinator if something needs correcting.';
+
+    /** Employees may change a record only until the Coordinator verifies it (unticking Verified re-opens it). */
+    public static Boolean canEditDetails(Employee_Certification__c ec) {
+        return ec.Status__c == 'Passed' && ec.Verified__c != true;
+    }
+
     public static SaveResult recordResult(Id contactId, Id recordId, Payload p) {
         Employee_Certification__c ec = ownedRecord(contactId, recordId);
+        if (ec.Verified__c == true) {
+            throw CertHubException.of('NOT_ALLOWED', VERIFIED_LOCKED);
+        }
         Date today = Date.today();
         Date examDate = CertHubUtil.parseDate(p.examDate);
         Date issueDate = CertHubUtil.parseDate(p.issueDate);
         validateCommon(p, examDate, issueDate, today);
-        Boolean credentialChanged = false;
 
         if (ec.Status__c == 'Planned' || ec.Status__c == 'Requested') {
             if (p.status != 'Passed' && p.status != 'Failed') {
@@ -55,16 +65,9 @@ public without sharing class CertHubCertificationService {
         if (p.score != null) {
             ec.Score__c = p.score;
         }
-        String newId = CertHubUtil.truncate(trimToNull(p.credentialId), 80);
-        String newUrl = trimToNull(p.credentialUrl);
-        if (newId != ec.Credential_ID__c || newUrl != ec.Credential_URL__c) {
-            credentialChanged = true;
-        }
-        ec.Credential_ID__c = newId;
-        ec.Credential_URL__c = newUrl;
-        if (credentialChanged && ec.Verified__c == true) {
-            ec.Verified__c = false; // CERT-04: changed details must be verified again
-        }
+        // a verified record never reaches this point (see above), so the Coordinator verifies what is saved here (CERT-04)
+        ec.Credential_ID__c = CertHubUtil.truncate(trimToNull(p.credentialId), 80);
+        ec.Credential_URL__c = trimToNull(p.credentialUrl);
         update ec;
 
         SaveResult out = new SaveResult();
@@ -110,7 +113,10 @@ public without sharing class CertHubCertificationService {
         return out;
     }
 
-    /** Maintenance keeps a certification current without a new exam; expiry is recalculated by the trigger. */
+    /**
+     * Maintenance keeps a certification current without a new exam; expiry is recalculated by the trigger.
+     * Allowed on verified records too, and leaves Verified as it is.
+     */
     public static SaveResult recordMaintenance(Id contactId, Id recordId, Date maintenanceDate) {
         Employee_Certification__c ec = ownedRecord(contactId, recordId);
         if (ec.Status__c != 'Passed' && ec.Status__c != 'Expired') {

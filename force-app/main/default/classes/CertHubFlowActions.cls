@@ -65,6 +65,10 @@ public without sharing class CertHubFlowActions {
         public Date minExpiry;
         @InvocableVariable(label='Contact Id')
         public Id contactId;
+        @InvocableVariable(label='Pre-selected voucher Id (soonest expiry)')
+        public Id voucherId;
+        @InvocableVariable(label='Valid vouchers (soonest expiry first)')
+        public List<Exam_Voucher__c> vouchers;
     }
 
     @InvocableMethod(label='CertHub: Run Coordinator Action' description='Runs a CertHub Coordinator action from a screen flow.' category='CertHub')
@@ -104,6 +108,8 @@ public without sharing class CertHubFlowActions {
                     res.certificationId = p.certificationId;
                     res.voucherType = p.voucherType;
                     res.minExpiry = p.minExpiry;
+                    res.voucherId = p.defaultVoucherId;
+                    res.vouchers = p.vouchers;
                 }
                 when 'assignNoVoucher' {
                     res.message = CertHubVoucherService.noVoucher(req.recordId);
@@ -213,9 +219,15 @@ public without sharing class CertHubFlowActions {
         Voucher_Request__c r = rows[0];
         res.summary = r.Name + ' · ' + r.Employee__r.Name + ' (' + r.Employment_Type__c + ') · ' + r.Certification__r.Name +
             ' · preferred exam date ' + CertHubUtil.fmt(r.Preferred_Exam_Date__c) + ' · FY ' + r.Financial_Year__c;
-        String money = r.Voucher_Type__c == CertHubSettings.VOUCHER_HALF
-            ? '50% voucher (employee pays ' + CertHubUtil.money(r.Employee_Share__c) + ')'
-            : 'Full voucher (estimated cost ' + CertHubUtil.money(r.Estimated_Cost__c) + ')';
+        String money;
+        if (String.isBlank(r.Voucher_Type__c)) {
+            money = VoucherRequestTriggerHandler.voucherTypeText(null) + ' (estimated cost ' + CertHubUtil.money(r.Estimated_Cost__c) + ')';
+        } else if (r.Employee_Share__c != null && r.Employee_Share__c > 0) {
+            money = r.Voucher_Type__c + ' voucher, company pays ' + r.Voucher_Type__c + ' (employee pays ' +
+                CertHubUtil.money(r.Employee_Share__c) + ' of ' + CertHubUtil.money(r.Estimated_Cost__c) + ')';
+        } else {
+            money = r.Voucher_Type__c + ' voucher (estimated cost ' + CertHubUtil.money(r.Estimated_Cost__c) + ')';
+        }
         if (r.Salary_Deduction_Applicable__c) {
             money += ' · intern salary deduction ' + CertHubUtil.money(r.Deduction_Amount__c);
         }

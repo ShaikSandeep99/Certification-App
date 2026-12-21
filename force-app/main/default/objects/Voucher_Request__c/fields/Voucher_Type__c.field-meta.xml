@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Voucher_Type__c</fullName>
+    <description>Snapshot: share of the exam cost the company pays. Set at submit from the voucher in stock (blank if none), and set from the assigned voucher on assignment. Interns: always Full.</description>
+    <inlineHelpText>Share of the exam cost the company pays. The employee pays the rest. Blank until a voucher is in stock.</inlineHelpText>
     <label>Voucher Type</label>
     <required>false</required>
     <trackTrending>false</trackTrending>
@@ -15,9 +17,19 @@
                 <label>Full</label>
             </value>
             <value>
+                <fullName>75%</fullName>
+                <default>false</default>
+                <label>75%</label>
+            </value>
+            <value>
                 <fullName>50%</fullName>
                 <default>false</default>
                 <label>50%</label>
+            </value>
+            <value>
+                <fullName>25%</fullName>
+                <default>false</default>
+                <label>25%</label>
             </value>
         </valueSetDefinition>
     </valueSet>

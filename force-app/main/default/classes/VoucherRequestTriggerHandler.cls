@@ -31,6 +31,7 @@ public without sharing class VoucherRequestTriggerHandler {
         Map<Id, Contact> emps = CertHubEligibilityService.loadEmployees(empIds);
         Map<Id, Certification__c> certs = CertHubEligibilityService.loadCertifications(certIds);
         CertHubEligibilityService.Context ctx = CertHubEligibilityService.loadContext(empIds);
+        CertHubEligibilityService.loadStock(ctx, certIds); // voucher type snapshot from stock, one query
         Date today = Date.today();
         for (Voucher_Request__c r : rows) {
             if (r.Status__c != 'Submitted' && r.Status__c != 'Draft') {
@@ -50,7 +51,7 @@ public without sharing class VoucherRequestTriggerHandler {
                 r.addError(res.failedText());
                 continue;
             }
-            if (r.Voucher_Type__c == null) {
+            if (r.Voucher_Type__c == null && r.Estimated_Cost__c == null) {
                 CertHubEligibilityService.stamp(r, emp, res);
             } else if (r.Financial_Year__c == null) {
                 r.Financial_Year__c = res.financialYear;
@@ -250,6 +251,11 @@ public without sharing class VoucherRequestTriggerHandler {
         insert inserts.values();
     }
 
+    /** Review screen, T1 and T1C: the snapshot type when known. */
+    public static String voucherTypeText(String voucherType) {
+        return String.isBlank(voucherType) ? 'Voucher type set when a voucher is purchased' : voucherType;
+    }
+
     private static List<Voucher_Request__c> loadForEmail(List<Id> ids) {
         return [
             SELECT Id, Name, Employee__c, Employee__r.FirstName, Employee__r.Name, Approver__c, Certification__r.Name,
@@ -267,7 +273,7 @@ public without sharing class VoucherRequestTriggerHandler {
             'Certification' => r.Certification__r.Name,
             'PreferredDate' => CertHubUtil.fmt(r.Preferred_Exam_Date__c),
             'FinancialYear' => r.Financial_Year__c,
-            'VoucherType' => r.Voucher_Type__c,
+            'VoucherType' => voucherTypeText(r.Voucher_Type__c),
             'Justification' => r.Justification__c,
             'CoordinatorName' => r.Employee__r.Coordinator__r == null ? 'your Coordinator' : r.Employee__r.Coordinator__r.Name,
             'RecordUrl' => CertHubEmailService.recordUrl(r.Id)

@@ -14,6 +14,9 @@ public without sharing class CertHubFileService {
 
     public static String uploadProof(Id contactId, Id recordId, String fileName, String base64Data) {
         Employee_Certification__c ec = CertHubCertificationService.ownedRecord(contactId, recordId);
+        if (ec.Verified__c == true) {
+            throw CertHubException.of('NOT_ALLOWED', CertHubCertificationService.VERIFIED_LOCKED);
+        }
         if (String.isBlank(fileName) || String.isBlank(base64Data)) {
             throw CertHubException.of('VALIDATION', 'Choose a file to upload.');
         }
@@ -52,10 +55,7 @@ public without sharing class CertHubFileService {
             OwnerId = CertHubSessionUtil.ownerFor(contactId)
         );
         insert cv;
-        ec.Proof_File_Name__c = CertHubUtil.truncate(name, 255);
-        if (ec.Verified__c == true) {
-            ec.Verified__c = false; // new proof must be verified again (CERT-04)
-        }
+        ec.Proof_File_Name__c = CertHubUtil.truncate(name, 255); // unverified here, so the Coordinator verifies it (CERT-04)
         update ec;
         return ec.Proof_File_Name__c;
     }

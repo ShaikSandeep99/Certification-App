@@ -71,6 +71,14 @@
             <assignToReference>varContactId</assignToReference>
             <name>contactId</name>
         </outputParameters>
+        <outputParameters>
+            <assignToReference>varVouchers</assignToReference>
+            <name>vouchers</name>
+        </outputParameters>
+        <outputParameters>
+            <assignToReference>varDefaultVoucherId</assignToReference>
+            <name>voucherId</name>
+        </outputParameters>
         <storeOutputAutomatically>false</storeOutputAutomatically>
     </actionCalls>
     <actionCalls>
@@ -310,40 +318,10 @@
     <description>Coordinator assigns an Available voucher to an Approved request and types the code in a masked field. The code is emailed to the employee (T2) and never stored. No pause allowed (SDD 7.4).</description>
     <dynamicChoiceSets>
         <name>Voucher_Choices</name>
+        <collectionReference>varVouchers</collectionReference>
         <dataType>String</dataType>
         <displayField>Voucher_Label__c</displayField>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Certification__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varCertificationId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Available</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Voucher_Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>varVoucherType</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Expiry_Date__c</field>
-            <operator>GreaterThanOrEqualTo</operator>
-            <value>
-                <elementReference>varMinExpiry</elementReference>
-            </value>
-        </filters>
         <object>Exam_Voucher__c</object>
-        <sortField>Expiry_Date__c</sortField>
-        <sortOrder>Asc</sortOrder>
         <valueField>Id</valueField>
     </dynamicChoiceSets>
     <environments>Default</environments>
@@ -369,13 +347,16 @@
         </fields>
         <fields>
             <name>Step1</name>
-            <fieldText>&lt;p&gt;&lt;b&gt;Step 1 · Choose a voucher&lt;/b&gt; (soonest valid expiry first; only vouchers that expire on or after the preferred exam date are listed - VAL-11, VAL-12)&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;b&gt;Step 1 · Choose a voucher&lt;/b&gt; (soonest expiry first, and that one is selected; only vouchers that expire after today and on or after the preferred exam date are listed - VAL-11, VAL-12. The voucher type in the label is the share the company pays; it sets the employee&apos;s share.)&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
             <name>Voucher_Choice</name>
             <choiceReferences>Voucher_Choices</choiceReferences>
             <dataType>String</dataType>
+            <defaultValue>
+                <elementReference>varDefaultVoucherId</elementReference>
+            </defaultValue>
             <fieldText>Voucher</fieldText>
             <fieldType>RadioButtons</fieldType>
             <isRequired>true</isRequired>
@@ -584,6 +565,21 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varDefaultVoucherId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varVouchers</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Exam_Voucher__c</objectType>
     </variables>
     <variables>
         <name>varContactId</name>

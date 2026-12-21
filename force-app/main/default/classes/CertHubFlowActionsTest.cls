@@ -61,7 +61,7 @@ private class CertHubFlowActionsTest {
         CertHubFlowActions.Request reg = req('register', null);
         reg.firstName = 'Priya';
         reg.lastName = 'Nair';
-        reg.email = 'Priya.Nair@Example.com';
+        reg.email = 'Priya.Nair@' + CertHubTestFactory.emailDomain().toUpperCase(); // mixed case, lower-cased on save
         reg.employeeId = 'EMP-0041';
         reg.department = 'Salesforce';
         reg.employmentType = 'Full-time';
@@ -72,7 +72,7 @@ private class CertHubFlowActionsTest {
             SELECT Company_Email__c, Email, Coordinator__c, Is_Active__c, Registered_By__c, AccountId, OwnerId
             FROM Contact WHERE Id = :res.contactId
         ];
-        Assert.areEqual('priya.nair@example.com', c.Company_Email__c);
+        Assert.areEqual('priya.nair@' + CertHubTestFactory.emailDomain(), c.Company_Email__c);
         Assert.areEqual(c.Company_Email__c, c.Email);
         Assert.areEqual(UserInfo.getUserId(), c.Coordinator__c);
         Assert.areEqual(UserInfo.getUserId(), c.Registered_By__c);

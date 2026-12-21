@@ -6,6 +6,8 @@ private class CertHubRequestServiceTest {
         Certification__c admin = CertHubTestFactory.cert('Platform Administrator', 20000, null);
         Certification__c builder = CertHubTestFactory.cert('Platform App Builder', 20000, null);
         Contact emp = CertHubTestFactory.eligibleFullTime('Asha', null, admin);
+        // the snapshot type and shares come from the voucher in stock (company pays 50%)
+        CertHubTestFactory.voucher(builder.Id, '50%', Date.today().addDays(90));
         Test.startTest();
         CertHubRequestService.SubmitResult res = CertHubRequestService.submit(
             emp.Id, builder.Id, Date.today().addDays(30), 'Client project', true);

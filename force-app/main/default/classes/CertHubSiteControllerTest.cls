@@ -64,7 +64,8 @@ private class CertHubSiteControllerTest {
         Assert.areEqual('completed', stateByName.get('Platform Administrator'));
         Assert.areEqual('needsPrereq', stateByName.get('Platform Developer II'));
         Assert.areEqual('available', stateByName.get('Platform App Builder'));
-        // preview
+        // preview: the voucher type comes from the voucher in stock (company pays 50%)
+        CertHubTestFactory.voucher(builder.Id, '50%', Date.today().addDays(90));
         Map<String, Object> preview = data(CertHubSiteController.getRequestPreview(token, builder.Id));
         Assert.isTrue((Boolean) preview.get('eligible'));
         Assert.areEqual('50%', preview.get('voucherType'));

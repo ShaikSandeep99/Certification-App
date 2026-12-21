@@ -27,8 +27,13 @@ public without sharing class CertHubEligibilityService {
     public class Result {
         public Boolean eligible = true;
         public List<Rule> rules = new List<Rule>();
+        /** Share the company pays (Full, 75%, 50%, 25%); null when no voucher is in stock (non-interns). */
         public String voucherType;
+        public Boolean voucherInStock = false;
+        public Integer companyPct;
+        public Integer employeePct;
         public Decimal estimatedCost = 0;
+        /** null with voucherType when no voucher is in stock: the purchased voucher sets the split. */
         public Decimal companyShare = 0;
         public Decimal employeeShare = 0;
         public Boolean salaryDeduction = false;
@@ -69,6 +74,38 @@ public without sharing class CertHubEligibilityService {
     public class Context {
         public Map<Id, List<Employee_Certification__c>> certsByEmployee = new Map<Id, List<Employee_Certification__c>>();
         public Map<Id, List<Voucher_Request__c>> requestsByEmployee = new Map<Id, List<Voucher_Request__c>>();
+        /** Soonest-expiring Available voucher per certification (absent key = nothing in stock). */
+        public Map<Id, Exam_Voucher__c> stockByCert = new Map<Id, Exam_Voucher__c>();
+        public Set<Id> stockLoaded = new Set<Id>();
+    }
+
+    /**
+     * The voucher that would be used for each certification: Available, Expiry_Date__c after today, in the same
+     * order as assignment (Expiry_Date__c ASC, Name ASC). One query for all certifications not loaded yet.
+     */
+    public static void loadStock(Context ctx, Set<Id> certIds) {
+        Set<Id> todo = new Set<Id>();
+        for (Id cid : certIds) {
+            if (cid != null && !ctx.stockLoaded.contains(cid)) {
+                todo.add(cid);
+            }
+        }
+        if (todo.isEmpty()) {
+            return;
+        }
+        Date today = Date.today();
+        for (Exam_Voucher__c v : [
+            SELECT Id, Name, Certification__c, Voucher_Type__c, Expiry_Date__c
+            FROM Exam_Voucher__c
+            WHERE Certification__c IN :todo AND Status__c = 'Available' AND Expiry_Date__c > :today
+                AND Voucher_Type__c != NULL
+            ORDER BY Expiry_Date__c ASC, Name ASC
+        ]) {
+            if (!ctx.stockByCert.containsKey(v.Certification__c)) {
+                ctx.stockByCert.put(v.Certification__c, v);
+            }
+        }
+        ctx.stockLoaded.addAll(todo);
     }
 
     public static Context loadContext(Set<Id> contactIds) {
@@ -234,32 +271,85 @@ public without sharing class CertHubEligibilityService {
                 'Overdue result: please record the result of your last exam first.'));
         }
 
-        applyMoney(res, emp, cert);
+        if (cert != null && emp.Employment_Type__c != 'Intern') {
+            loadStock(ctx, new Set<Id>{ cert.Id });
+        }
+        applyMoney(res, emp, cert, cert == null ? null : ctx.stockByCert.get(cert.Id));
         return res;
     }
 
-    /** Voucher type, cost, shares, salary deduction and declaration (ELG-01, ELG-04, REQ-07). */
-    public static void applyMoney(Result res, Contact emp, Certification__c cert) {
+    public static final String DECLARATION_FULL = 'The company pays the full cost of this voucher. If I do not take the exam ' +
+        'before the voucher expires, the voucher still counts as my voucher for this financial year.';
+
+    /**
+     * Voucher type, cost, shares, salary deduction and declaration (ELG-01, ELG-04, REQ-07).
+     * Interns: always Full, full cost deducted from salary. Everyone else: the split configured on the voucher
+     * in stock (stockVoucher); with nothing in stock the type and shares stay blank until a voucher is bought.
+     */
+    public static void applyMoney(Result res, Contact emp, Certification__c cert, Exam_Voucher__c stockVoucher) {
         Decimal cost = (cert == null || cert.Cost__c == null) ? 0 : cert.Cost__c;
         res.estimatedCost = cost;
-        res.voucherType = CertHubSettings.voucherTypeFor(emp.Employment_Type__c);
         res.declarationVersion = CertHubSettings.declarationVersion();
-        if (res.voucherType == CertHubSettings.VOUCHER_HALF) {
-            res.employeeShare = (cost * CertHubSettings.employeeSharePct() / 100).setScale(2, RoundingMode.HALF_UP);
-            res.companyShare = cost - res.employeeShare;
-        } else {
-            res.employeeShare = 0;
-            res.companyShare = cost;
-        }
+        res.declarationRequired = true;
         if (emp.Employment_Type__c == 'Intern') {
+            res.voucherType = CertHubSettings.voucherTypeFor('Intern');
+            res.voucherInStock = stockVoucher != null;
+            setSplit(res, cost, 100);
             res.salaryDeduction = true;
             res.deductionAmount = cost;
-            res.declarationRequired = true;
             res.declarationText = CertHubSettings.declarationTextIntern();
-        } else if (res.voucherType == CertHubSettings.VOUCHER_HALF) {
-            res.declarationRequired = true;
-            res.declarationText = CertHubSettings.declarationTextShare();
+            return;
         }
+        Integer pct = stockVoucher == null ? null : CertHubSettings.companyPct(stockVoucher.Voucher_Type__c);
+        if (pct == null) {
+            res.voucherType = null;
+            res.voucherInStock = false;
+            res.companyPct = null;
+            res.employeePct = null;
+            res.companyShare = null;
+            res.employeeShare = null;
+            res.declarationText = 'The voucher your Coordinator buys sets your share of the exam cost. ' +
+                CertHubSettings.declarationTextShare();
+            return;
+        }
+        res.voucherType = stockVoucher.Voucher_Type__c;
+        res.voucherInStock = true;
+        setSplit(res, cost, pct);
+        res.declarationText = res.employeeShare > 0
+            ? 'Your share of the exam cost is ' + CertHubUtil.money(res.employeeShare) + ' (' + res.employeePct + '%). ' +
+                CertHubSettings.declarationTextShare()
+            : DECLARATION_FULL;
+    }
+
+    /** Company share = cost x pct (rounded to paise); the employee pays the rest. */
+    public static void setSplit(Result res, Decimal cost, Integer companyPct) {
+        res.companyPct = companyPct;
+        res.employeePct = 100 - companyPct;
+        res.companyShare = (cost * companyPct / 100).setScale(2, RoundingMode.HALF_UP);
+        res.employeeShare = cost - res.companyShare;
+    }
+
+    /**
+     * Sets a request's type and shares from the voucher actually assigned (it may differ from the snapshot taken
+     * at submit). Interns keep Full with the salary deduction.
+     */
+    public static void applyAssignedVoucher(Voucher_Request__c r, Exam_Voucher__c v, Decimal cost) {
+        Decimal c = cost == null ? 0 : cost;
+        if (r.Employment_Type__c == 'Intern' || r.Salary_Deduction_Applicable__c == true) {
+            r.Voucher_Type__c = CertHubSettings.VOUCHER_FULL;
+            r.Company_Share__c = c;
+            r.Employee_Share__c = 0;
+            r.Employee_Share_Status__c = 'Not applicable';
+            return;
+        }
+        Integer pct = CertHubSettings.companyPct(v.Voucher_Type__c);
+        if (pct == null) {
+            throw CertHubException.of('VALIDATION', v.Name + ' has no voucher type. Set Voucher Type on the voucher first.');
+        }
+        r.Voucher_Type__c = v.Voucher_Type__c;
+        r.Company_Share__c = (c * pct / 100).setScale(2, RoundingMode.HALF_UP);
+        r.Employee_Share__c = c - r.Company_Share__c;
+        r.Employee_Share_Status__c = r.Employee_Share__c > 0 ? 'Pending' : 'Not applicable';
     }
 
     /** Copies eligibility results and snapshots onto a request (used by the site and the trigger). */
@@ -276,7 +366,7 @@ public without sharing class CertHubEligibilityService {
         if (res.salaryDeduction && r.Deduction_Status__c == null) {
             r.Deduction_Status__c = 'Pending';
         }
-        r.Employee_Share_Status__c = res.voucherType == CertHubSettings.VOUCHER_HALF ? 'Pending' : 'Not applicable';
+        r.Employee_Share_Status__c = (res.employeeShare != null && res.employeeShare > 0) ? 'Pending' : 'Not applicable';
     }
 
     /** Approver for a new request: the Coordinator, or the Backup Approver for the Coordinator's own request (D-04). */

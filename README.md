@@ -101,7 +101,7 @@ These cannot be deployed as source, or depend on your org. Do them in order.
 3. **Settings record.** Setup > Custom Metadata Types > CertHub Setting > Manage Records > Default. Check
    `Coordinator Username` and `Backup Approver Username` (both are currently `Sk.sandeeplucky.2003@gmail.com`;
    they must equal an **active Salesforce username** in this org, and in a Developer Edition org the username
-   is often not the same as the email address). Set `Full-time Voucher Type` (`50%` now, Open Decision #6).
+   is often not the same as the email address). `Full-time Voucher Type` and `Employee Share Pct` are no longer used: the voucher type comes from the Exam Voucher in stock.
    Set `Site URL` after step 6.
 4. **Org-wide email address.** Setup > Organization-Wide Addresses: add `Sk.sandeeplucky.2003@gmail.com` and
    verify it (Salesforce emails a verification link). Until it is verified, emails go out as the running user
@@ -166,7 +166,7 @@ These cannot be deployed as source, or depend on your org. Do them in order.
 |---|---|---|
 | 1 | Password sign-in (changed from the SDD's email OTP on request, Dec 2026) | `CertHubAuthService`, `Employee_Credential__c` (salted, iterated SHA-256; never the password). Rules: 10+ characters with a letter and a number; temporary password 72 h and must be changed; 5 wrong attempts lock for 15 min; Forgot password by 6-digit code. Settings in CertHub Setting. |
 | 2 | One Coordinator for all employees | `Coordinator Username` in settings is the default Coordinator. The model still supports more (Contact.Coordinator__c). |
-| 3 | Interns get a Full voucher; Full-time % to be confirmed | Settings `Intern Voucher Type` = Full, `Full-time Voucher Type` = **50%** (matches S06/C04/C05/E03). Change it in the settings record without a deployment. |
+| 3 | Interns get a Full voucher; full-time split comes from the voucher in stock | Voucher Type on each Exam Voucher = share the **company** pays: Full, 75%, 50% or 25%; the employee pays the rest. The request preview and the submit snapshot use the soonest-expiring Available voucher; on assignment the assigned voucher sets the final split. Interns always get Full with the full cost deducted from salary. (`Full-time Voucher Type` / `Employee Share Pct` settings are no longer used.) |
 | 4 | Intern salary deduction | `Salary_Deduction_Applicable__c`, `Deduction_Amount__c` (= full cost), `Declaration_Accepted_On__c` + version. The declaration is mandatory. |
 | 5 | Expired certification does not count | `validPassed()` ignores Expired status and past expiry dates for ELG-02 and prerequisites. |
 | 6 | Coordinator can cancel after assignment; voucher handling to confirm | The Cancel Request flow asks: *Returned to Available* (hash cleared so the code can be re-entered) or *Marked Expired*. |

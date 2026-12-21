@@ -17,16 +17,22 @@ private class CertHubVoucherServiceTest {
         Voucher_Request__c r = setup();
         // expires before the preferred exam date (VAL-12): not offered
         CertHubTestFactory.voucher(builder.Id, '50%', r.Preferred_Exam_Date__c.addDays(-1));
-        // wrong type: not offered
-        CertHubTestFactory.voucher(builder.Id, 'Full', r.Preferred_Exam_Date__c.addDays(30));
-        CertHubTestFactory.voucher(builder.Id, '50%', r.Preferred_Exam_Date__c.addDays(30));
+        // expires today: Expired at once by the trigger, never offered
+        Exam_Voucher__c expiresToday = CertHubTestFactory.voucher(builder.Id, '50%', Date.today());
+        // any voucher type is offered; the type sets the split. Soonest expiry first and pre-selected.
+        Exam_Voucher__c later = CertHubTestFactory.voucher(builder.Id, 'Full', r.Preferred_Exam_Date__c.addDays(40));
+        Exam_Voucher__c soonest = CertHubTestFactory.voucher(builder.Id, '50%', r.Preferred_Exam_Date__c.addDays(30));
         Test.startTest();
         CertHubVoucherService.Preparation p = CertHubVoucherService.prepare(r.Id);
         Test.stopTest();
         Assert.isTrue(p.ok);
-        Assert.areEqual(1, p.availableCount);
+        Assert.areEqual(2, p.availableCount);
         Assert.areEqual(r.Preferred_Exam_Date__c, p.minExpiry);
-        Assert.areEqual('50%', p.voucherType);
+        Assert.isNull(p.voucherType, 'no fixed type for full-time staff');
+        Assert.areEqual(soonest.Id, p.defaultVoucherId, 'soonest-expiring voucher is pre-selected');
+        Assert.areEqual(soonest.Id, p.vouchers[0].Id);
+        Assert.areEqual(later.Id, p.vouchers[1].Id);
+        Assert.areEqual('Expired', [SELECT Status__c FROM Exam_Voucher__c WHERE Id = :expiresToday.Id].Status__c);
     }
 
     @IsTest
@@ -45,9 +51,14 @@ private class CertHubVoucherServiceTest {
         Assert.areEqual(r.Id, after.Voucher_Request__c);
         Assert.areEqual('7QX2', after.Code_Last4__c);
         Assert.areEqual(CertHubCrypto.sha256Hex('ABCD-7QX2'), after.Code_Hash__c);
-        Voucher_Request__c req = [SELECT Status__c, Voucher__c FROM Voucher_Request__c WHERE Id = :r.Id];
+        Voucher_Request__c req = [SELECT Status__c, Voucher__c, Voucher_Type__c, Company_Share__c, Employee_Share__c, Employee_Share_Status__c FROM Voucher_Request__c WHERE Id = :r.Id];
         Assert.areEqual('Voucher Assigned', req.Status__c);
         Assert.areEqual(v.Id, req.Voucher__c);
+        // the split comes from the assigned voucher (nothing was in stock at submit)
+        Assert.areEqual('50%', req.Voucher_Type__c);
+        Assert.areEqual(10000, req.Company_Share__c.intValue());
+        Assert.areEqual(10000, req.Employee_Share__c.intValue());
+        Assert.areEqual('Pending', req.Employee_Share_Status__c);
         Boolean codeEmailed = false;
         for (Messaging.SingleEmailMessage m : CertHubEmailService.sentInTest) {
             if (m.getHtmlBody() != null && m.getHtmlBody().contains('ABCD-7QX2')) {

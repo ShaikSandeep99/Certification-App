@@ -118,10 +118,16 @@ public without sharing class CertHubDailyJob implements Schedulable {
     }
 
     // ------------------------------------------------------------------ 2
+    /**
+     * An unused (Available) voucher expires ON its expiry date. An Assigned voucher stays usable through its expiry
+     * date (an exam booked on that day must still work) and expires the day after; its request is closed (T8).
+     */
     public static void voucherExpiry(Date today) {
         List<Exam_Voucher__c> vouchers = [
             SELECT Id, Status__c, Voucher_Request__c FROM Exam_Voucher__c
-            WHERE Status__c IN ('Available', 'Assigned') AND Expiry_Date__c < :today LIMIT 5000
+            WHERE (Status__c = 'Available' AND Expiry_Date__c <= :today)
+               OR (Status__c = 'Assigned' AND Expiry_Date__c < :today)
+            LIMIT 5000
         ];
         Set<Id> requestIds = new Set<Id>();
         for (Exam_Voucher__c v : vouchers) {

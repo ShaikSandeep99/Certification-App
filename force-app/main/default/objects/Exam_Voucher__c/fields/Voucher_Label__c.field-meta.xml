@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <formula>Name &amp; &quot; - &quot; &amp; TEXT(Voucher_Type__c) &amp; &quot; - expires &quot; &amp; TEXT(Expiry_Date__c) &amp; IF(ISBLANK(Vendor_Reference__c), &quot;&quot;, &quot; - &quot; &amp; Vendor_Reference__c)</formula>
+    <formula>Name &amp; &quot; - &quot; &amp; TEXT(Voucher_Type__c) &amp; IF(ISBLANK(Expiry_Date__c), &quot;&quot;, &quot; - expires &quot; &amp; LPAD(TEXT(DAY(Expiry_Date__c)), 2, &quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH(Expiry_Date__c)), 2, &quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR(Expiry_Date__c))) &amp; IF(ISBLANK(Vendor_Reference__c), &quot;&quot;, &quot; - &quot; &amp; Vendor_Reference__c)</formula>
     <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <fullName>Voucher_Label__c</fullName>
     <label>Voucher Label</label>

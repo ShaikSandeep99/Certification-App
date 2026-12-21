@@ -10,17 +10,20 @@
         <field>Voucher_Request__c$Certification__c</field>
     </columns>
     <columns>
+        <field>Voucher_Request__c$Voucher_Type__c</field>
+    </columns>
+    <columns>
         <aggregateTypes>Sum</aggregateTypes>
         <field>Voucher_Request__c$Employee_Share__c</field>
     </columns>
-    <description>RPT-02 for Finance</description>
+    <description>RPT-02 for Finance: requests where the employee pays a share (Employee Share above 0), any voucher type.</description>
     <filter>
         <criteriaItems>
-            <column>Voucher_Request__c$Voucher_Type__c</column>
+            <column>Voucher_Request__c$Employee_Share__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>
-            <operator>equals</operator>
-            <value>50%</value>
+            <operator>greaterThan</operator>
+            <value>0</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
@@ -29,7 +32,7 @@
         <field>Voucher_Request__c$Employee_Share_Status__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
-    <name>50% voucher employee shares</name>
+    <name>Employee shares</name>
     <params>
         <name>co</name>
         <value>1</value>

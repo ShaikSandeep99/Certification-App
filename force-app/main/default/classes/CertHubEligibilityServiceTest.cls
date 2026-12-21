@@ -15,6 +15,8 @@ private class CertHubEligibilityServiceTest {
         Certification__c admin = CertHubTestFactory.cert('Platform Administrator', 20000, null);
         Certification__c builder = CertHubTestFactory.cert('Platform App Builder', 20000, null);
         Contact emp = CertHubTestFactory.eligibleFullTime('Asha', null, admin);
+        // the voucher type now comes from the voucher in stock (company pays 50%)
+        CertHubTestFactory.voucher(builder.Id, '50%', Date.today().addDays(90));
         Test.startTest();
         CertHubEligibilityService.Result res = CertHubEligibilityService.evaluate(
             CertHubEligibilityService.loadEmployee(emp.Id, false),

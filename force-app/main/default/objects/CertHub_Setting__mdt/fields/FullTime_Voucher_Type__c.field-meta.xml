@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>No longer used. The voucher type (the share the company pays) now comes from the Exam Voucher in stock, not from this setting. Kept so existing records still deploy.</description>
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <fullName>FullTime_Voucher_Type__c</fullName>

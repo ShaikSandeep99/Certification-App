@@ -438,12 +438,14 @@
                 el('td', { text: r.certification }),
                 el('td', { text: r.raised + (r.financialYear ? ' · FY ' + r.financialYear : '') }),
                 el('td', null, badge(r.status, STATUS_COLOR[r.status])),
+                el('td', { text: r.voucherType || '-' }),
+                el('td', { text: r.yourShare || '-' }),
                 el('td', { text: r.details }),
                 el('td', null, action));
         });
         parts.push(el('div', { cls: 'card' }, el('h2', { cls: 'h2', text: 'My requests (' + rows.length + ')' }),
             rows.length ? el('div', { cls: 'scroll' }, el('table', null,
-                el('thead', null, el('tr', null, ['Request', 'Certification', 'Raised', 'Status', 'Details', 'Action'].map(function (t) { return el('th', { text: t }); }))),
+                el('thead', null, el('tr', null, ['Request', 'Certification', 'Raised', 'Status', 'Voucher type', 'Your share', 'Details', 'Action'].map(function (t) { return el('th', { text: t }); }))),
                 el('tbody', null, rows))) : el('div', { cls: 'muted', text: 'You have no requests yet. Open the Catalog to request a voucher.' }),
             el('div', { cls: 'muted', text: 'You can cancel a request while it is Submitted or Approved. Voucher codes are only sent by email and never shown here.' })));
         render(shell('home', parts));
@@ -557,12 +559,20 @@
         var declaration = p.declarationRequired ? el('div', { cls: 'card' }, el('h2', { cls: 'h2', text: 'Declaration' }),
             el('div', { style: 'line-height:1.6', text: p.declarationText }),
             el('label', { cls: 'check', 'for': 'ch-decl' }, decl, el('span', { text: 'I have read and accept this declaration (version ' + p.declarationVersion + ').' }))) : null;
+        // Voucher type = share the company pays, taken from the voucher that would be used (soonest-expiring in stock)
+        var costLines;
+        if (p.salaryDeduction) {
+            costLines = [kv('Voucher type', p.voucherType), kv('Company pays now', p.companyShare), kv('Salary deduction later', p.deductionAmount)];
+        } else if (!p.voucherInStock) {
+            costLines = [kv('Voucher type', 'Set when a voucher is purchased'),
+                note('info', null, 'Your Coordinator buys a voucher after approval; the voucher email shows your share.')];
+        } else {
+            costLines = [kv('Voucher type', p.voucherType),
+                kv('Company pays', p.companyPct + '% · ' + p.companyShare),
+                p.voucherType !== 'Full' ? kv('You pay', p.sharePct + '% · ' + p.employeeShare) : null];
+        }
         var costCard = el('div', { cls: 'card' }, el('h2', { cls: 'h2', text: 'Cost' }),
-            kv('Estimated cost', p.estimatedCost),
-            kv('Voucher type', p.voucherType),
-            p.voucherType === '50%' ? [kv('Company pays', p.sharePct ? (100 - p.sharePct) + '% · ' + p.companyShare : p.companyShare),
-                kv('You pay', p.sharePct + '% · ' + p.employeeShare)] : kv('Company pays now', p.companyShare),
-            p.salaryDeduction ? kv('Salary deduction later', p.deductionAmount) : null);
+            kv('Estimated cost', p.estimatedCost), costLines);
         var elig = el('div', { cls: 'card' }, el('h2', { cls: 'h2', text: 'Eligibility check' }),
             el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, p.rules.map(function (r) { return checkLine(r.passed, r.passed ? r.label : r.message); })));
         submit.addEventListener('click', function () {
@@ -630,7 +640,7 @@
             errBox,
             el('div', { cls: 'cols' },
                 el('div', { cls: 'card col-main' },
-                    el('div', { cls: 'grid' }, kv('Request', r.requestNumber), kv('Certification', r.certification), kv('Voucher type', r.voucherType), kv('Voucher expires', r.voucherExpiry)),
+                    el('div', { cls: 'grid' }, kv('Request', r.requestNumber), kv('Certification', r.certification), kv('Voucher type', r.voucherType), kv('Your share', r.yourShare), kv('Voucher expires', r.voucherExpiry)),
                     field('ch-exam', 'Exam date', date, 'Choose a date between today and ' + r.voucherExpiry + ' (the voucher expiry).'),
                     el('div', { cls: 'row-actions' }, save, el('a', { href: '#home', cls: 'btn btn-s', text: 'Cancel' }))),
                 el('div', { cls: 'card col-side' }, el('h2', { cls: 'h2', text: 'Your voucher code' }),
@@ -664,9 +674,10 @@
         var rows = list.map(function (c) {
             var actions = [];
             if (c.canRecordResult) { actions.push(el('a', { href: '#result/' + c.id, cls: 'btn btn-p btn-sm', text: 'Record result' })); }
-            else if (c.needsDetails) { actions.push(el('a', { href: '#details/' + c.id, text: 'Add details' })); }
+            // no edit link once the Coordinator has verified the record (server refuses it too)
+            else if (c.needsDetails && c.canEditDetails) { actions.push(el('a', { href: '#details/' + c.id, text: 'Add details' })); }
             else if (c.canEditDetails) { actions.push(el('a', { href: '#details/' + c.id, text: 'Update details' })); }
-            if (c.canRecordMaintenance) { actions.push(el('span', { text: ' · ' }), el('a', { href: '#maintenance/' + c.id, text: 'Record maintenance' })); }
+            if (c.canRecordMaintenance) { actions.push(actions.length ? el('span', { text: ' · ' }) : null, el('a', { href: '#maintenance/' + c.id, text: 'Record maintenance' })); }
             var examOrIssue = c.issueDate ? 'Issued ' + c.issueDate : (c.examDate ? 'Exam ' + c.examDate : (c.source === 'Migrated' ? 'From old tracker' : '-'));
             var days = (c.daysLeft === null || c.daysLeft === undefined) ? '-' : (c.daysLeft < 0 ? 'Expired' : c.daysLeft + ' days');
             return el('tr', null,
@@ -750,6 +761,10 @@
         withCerts(function (data) {
             var c = findCert(recordId);
             if (!c) { failPage('certs', { message: 'We could not find that certification.' }); return; }
+            if (mode !== 'result' && !c.canEditDetails) {
+                failPage('certs', { message: 'This certification is verified, so it can no longer be changed here. Ask your Coordinator if something needs correcting.' });
+                return;
+            }
             renderResult(data, c, mode);
         });
     }
@@ -809,7 +824,7 @@
         var side = el('div', { cls: 'card col-side' }, el('h2', { cls: 'h2', text: 'What happens next' }),
             el('div', { style: 'line-height:1.6', text: isResult
                 ? 'Saving Passed completes ' + (c.requestNumber || 'your request') + ' and marks the voucher used. Your Coordinator verifies the certificate. Saving Failed also completes the request.'
-                : 'Your Coordinator verifies the details. Changing the credential or proof of a verified certification sends it back for verification.' }));
+                : 'Your Coordinator verifies the details. After verification you can only record maintenance.' }));
         render(shell('certs', [
             el('div', null, el('a', { href: '#certs', text: '← My certifications' }),
                 el('h1', { cls: 'h1', text: (isResult ? 'Record your result: ' : 'Certification details: ') + c.certification })),
